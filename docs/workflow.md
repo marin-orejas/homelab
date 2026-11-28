@@ -80,6 +80,29 @@ The scope is a single lowercase word for the part of the repo that changes. A co
 | `.github/workflows/` | `ci(github)` |
 | `ansible/` | `<type>(ansible)` |
 
+## Docs
+
+Each page in `docs/` has a single type, and the type sets its title and sections. A page goes into the same PR as the change it describes, so the docs never lag behind the code.
+
+| Type | Use | Title | Sections |
+|---|---|---|---|
+| Concept | How something works and why | Noun phrase, e.g. `Architecture` | Free, by topic |
+| Procedure | One task from start to end | Gerund, e.g. `Installing k3s` | Prerequisites, Procedure, Verification, Additional resources |
+| Runbook | One failure and how to fix it | Symptom, e.g. `Node not ready` | Meaning, Impact, Diagnosis, Mitigation, Verification |
+| ADR | One bigger decision | Number and decision, e.g. `0001: Use k3s` | Context, Decision, Consequences |
+
+| Change | Page in the same PR |
+|---|---|
+| A hand step that Git cannot take over | New procedure |
+| A change to what runs: a layer, a host, a service | Updated `architecture.md` |
+| A bigger decision with alternatives | New ADR |
+| A new alert or a known failure | New runbook |
+| A new page | New row in the index |
+
+- `architecture.md` describes only what runs now, not the plan.
+- A changed decision is a new ADR. The old one gets `Status: superseded by NNNN` and stays.
+- The index `docs/README.md` lists every page in tables grouped by type: Concepts, Procedures, Runbooks and Decisions. ADRs go by number, the other pages in the order they were added.
+
 ## Pull requests
 
 The PR body follows the template with two sections: What changes and How it was checked.
