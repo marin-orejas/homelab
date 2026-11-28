@@ -22,4 +22,5 @@ jobs:
           cache-dependency-path: requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: yamllint --strict .
+      - run: ansible-galaxy collection install -r ansible/requirements.yml
       - run: ansible-lint

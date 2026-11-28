@@ -23,6 +23,11 @@ flowchart LR
 
 Every host role runs on `staging-rhel` first, then on `nuc-rhel`. The hand steps before Ansible are in [Installing RHEL on the NUC](installing-rhel-on-the-nuc.md) and [Creating the staging VM](creating-the-staging-vm.md).
 
+## Host access
+
+- sshd accepts only key login. The System Role `sshd` turns password and keyboard-interactive login off in `/etc/ssh/sshd_config.d/00-ansible_system_role.conf`. sshd keeps the first value it reads, and this file sorts before `50-redhat.conf`.
+- firewalld allows only the `ssh` service, in the runtime and the permanent config. The System Role `firewall` removes `cockpit` and `dhcpv6-client`: Cockpit is not used, and the home network gives no DHCPv6 data.
+
 ## Control node
 
 Ansible runs on the Fedora desktop from a Python venv with the versions in `requirements-dev.txt`. These are the same versions that the lint check uses.
@@ -44,7 +49,7 @@ The hosts have no Ansible installed. They need only SSH and Python.
 | `ansible/ansible.cfg` | Default inventory, roles path, sudo password prompt |
 | `ansible/requirements.yml` | Collections, each pinned to an exact version |
 | `ansible/site.yml` | Entry point that imports the playbooks |
-| `ansible/playbooks/host.yml` | Host configuration |
+| `ansible/playbooks/host.yml` | Host configuration with the System Roles `sshd` and `firewall` |
 | `ansible/inventory/production/` | The NUC and its variables |
 | `ansible/inventory/staging/` | The staging VM and its variables |
 
