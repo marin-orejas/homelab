@@ -1,6 +1,10 @@
 ---
 - name: Configure the host
   hosts: all
-  tasks:
-    - name: Check that Ansible reaches the host
-      ansible.builtin.ping:
+  become: true
+  roles:
+    - role: fedora.linux_system_roles.sshd
+      vars:
+        sshd_config:
+          PasswordAuthentication: false
+          KbdInteractiveAuthentication: false
