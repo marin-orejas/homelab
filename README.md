@@ -8,8 +8,8 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 ## Highlights
 
 - The host is a single Intel NUC on RHEL 10 with a static LAN address.
-- Every change reaches `main` through a pull request and a squash merge.
-- A required `lint` check runs yamllint and ansible-lint on each pull request.
+- Every change reaches main through a pull request and a squash merge.
+- A required lint check runs yamllint and ansible-lint on each pull request.
 - Version 1 ran 9 Docker containers and served 117 films and 10 series.
 
 ## Tech stack

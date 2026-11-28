@@ -8,7 +8,7 @@ This record covers how the NUC's operating system is configured and how Ansible 
 
 - The NUC runs RHEL 10.3. After the install, every setting was made by hand and is not recorded anywhere.
 - A rebuild must give the same host, and every change must be reviewed in a PR and tested on a staging VM first.
-- The control node is the Fedora desktop. The `lint` check runs on GitHub-hosted runners, which have no Red Hat login.
+- The control node is the Fedora desktop. The lint check runs on GitHub-hosted runners, which have no Red Hat login.
 - Red Hat ships RHEL System Roles for SSH, firewalld, SELinux, crypto policies, time sync and journald. Red Hat tests them on RHEL 10.
 - Puppet and Salt need an agent or a server on the host. Shell scripts are hard to run twice without side effects.
 - Almost every role needs root. I run Ansible by hand, and no CI job or timer runs it.
