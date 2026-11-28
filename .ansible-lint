@@ -1,3 +1,4 @@
 ---
 profile: production
 strict: true
+project_dir: ansible

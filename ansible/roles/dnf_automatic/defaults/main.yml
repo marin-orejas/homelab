@@ -1,0 +1,4 @@
+---
+dnf_automatic_upgrade_type: security
+dnf_automatic_reboot: when-needed
+dnf_automatic_on_calendar: "*-*-* 03:00"
