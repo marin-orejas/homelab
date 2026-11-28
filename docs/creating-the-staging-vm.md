@@ -139,6 +139,18 @@ The staging VM `staging-rhel` runs every host role before the NUC does. This pag
     ssh -t staging-rhel sudo rhc connect
     ```
 
+19. Update the system:
+
+    ```bash
+    ssh -t staging-rhel sudo dnf update
+    ```
+
+20. Restart the VM, so it boots the new kernel:
+
+    ```bash
+    ssh -t staging-rhel sudo reboot
+    ```
+
 ## Verification
 
 - Show the release, CPU count, memory, root size, Secure Boot state and registration of the VM:
