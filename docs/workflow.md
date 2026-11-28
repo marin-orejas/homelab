@@ -145,12 +145,13 @@ The `protect-main` ruleset allows only squash merges into `main`, with signed co
 Before the merge, I tick each "Done when" box once I have run its check. `Closes #<n>` closes the issue at the merge. A closing comment comes only when the PR does not say something: a follow-up issue, a changed decision, or an issue closed by hand after `Refs`. It uses this format:
 
 ```text
-Done in #<pr>. <What is true now, or what changed.>
+Done in #<pr>.
 
 Follow-up: #<n>, #<n>
 ```
 
-- The comment is one or two sentences.
+- By default the comment is only `Done in #<pr>.` A second sentence comes only when it must say where or what, e.g. a changed decision.
+- The comment has no backticks.
 - `Follow-up:` lists only issue numbers, and only when there are any.
 - Anything left over becomes a new issue or goes into an existing one.
 - When the last issue of a milestone closes, the README roadmap gets updated and the milestone closes.
