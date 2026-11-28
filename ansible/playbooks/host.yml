@@ -2,6 +2,10 @@
 - name: Configure the host
   hosts: all
   become: true
+  pre_tasks:
+    - name: Set the hostname to the inventory name
+      ansible.builtin.hostname:
+        name: "{{ inventory_hostname }}"
   roles:
     - role: fedora.linux_system_roles.sshd
       vars:
@@ -15,3 +19,16 @@
             state: enabled
           - service: [cockpit, dhcpv6-client]
             state: disabled
+    - role: fedora.linux_system_roles.selinux
+      vars:
+        selinux_state: enforcing
+        selinux_policy: targeted
+    - role: fedora.linux_system_roles.crypto_policies
+      vars:
+        crypto_policies_policy: DEFAULT
+    - role: fedora.linux_system_roles.timesync
+      vars:
+        timesync_ntp_servers:
+          - hostname: 2.rhel.pool.ntp.org
+            pool: true
+            iburst: true
