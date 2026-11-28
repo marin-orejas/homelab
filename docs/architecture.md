@@ -4,29 +4,37 @@ This page shows the parts of the lab and how they connect. It covers the host la
 
 ```mermaid
 flowchart LR
-    desktop["Fedora desktop: Ansible"] -- SSH --> nuc["NUC: RHEL 10"]
+    subgraph desktop["Fedora desktop"]
+        ansible["Ansible"]
+        staging["staging-rhel: KVM VM, RHEL 10"]
+    end
+    ansible -- SSH --> staging
+    ansible -- SSH --> nuc["nuc-rhel: NUC, RHEL 10"]
 ```
 
-## Host
+## Hosts
 
-| Part | Value |
-|---|---|
-| Machine | NUC |
-| OS | RHEL 10 |
-| Network | Wi-Fi, static address `192.168.1.10` |
-| Inventory name | `nuc-rhel` in the `production` group |
+| Part | `nuc-rhel` | `staging-rhel` |
+|---|---|---|
+| Machine | NUC | KVM VM on the desktop, 2 vCPU, 4 GiB RAM |
+| OS | RHEL 10 | RHEL 10 |
+| Network | Wi-Fi, static address `192.168.1.10` | libvirt NAT network `default`, DHCP |
+| Inventory | `production` group | `staging` group |
+
+Every host role runs on `staging-rhel` first, then on `nuc-rhel`. The hand steps before Ansible are in [Installing RHEL on the NUC](installing-rhel-on-the-nuc.md) and [Creating the staging VM](creating-the-staging-vm.md).
 
 ## Control node
 
 Ansible runs on the Fedora desktop from a Python venv with the versions in `requirements-dev.txt`. These are the same versions that the `lint` check uses.
 
-The NUC has no Ansible installed. It needs only SSH and Python.
+The hosts have no Ansible installed. They need only SSH and Python.
 
 ## How a run works
 
 - Every command runs from `ansible/`, where Ansible reads `ansible.cfg` and picks the `production` inventory.
-- Ansible connects over SSH with the alias `nuc-rhel`. User, address and key come from `~/.ssh/config` on the desktop, not from the repo.
-- On the NUC, it runs its modules with `/usr/bin/python3`, set in `group_vars/all.yml`.
+- A run on staging passes `-i inventory/staging`. Without it, a run reaches only the NUC.
+- Ansible connects over SSH with the host alias. User, address and key come from `~/.ssh/config` on the desktop, not from the repo.
+- On each host, it runs its modules with `/usr/bin/python3`, set in `group_vars/all.yml` of each inventory.
 - Tasks that need root use `sudo`. Ansible asks for the password at the start of each run, see [ADR 0001](adr/0001-manage-the-host-with-ansible.md).
 
 ## Ansible layout
@@ -38,5 +46,6 @@ The NUC has no Ansible installed. It needs only SSH and Python.
 | `ansible/site.yml` | Entry point that imports the playbooks |
 | `ansible/playbooks/host.yml` | Host configuration |
 | `ansible/inventory/production/` | The NUC and its variables |
+| `ansible/inventory/staging/` | The staging VM and its variables |
 
 The System Roles come from `fedora.linux_system_roles`. Its dependencies `ansible.posix`, `community.general` and `containers.podman` are pinned too, so a clean install gets the same versions everywhere.

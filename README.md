@@ -26,7 +26,8 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 | Folder | Contents |
 |---|---|
 | [`.github/`](.github/) | Lint workflow, issue and PR templates |
-| [`docs/`](docs/) | [Workflow](docs/workflow.md): how a change reaches `main` |
+| [`ansible/`](ansible/) | Host configuration, with inventories for the NUC and the staging VM |
+| [`docs/`](docs/) | Architecture, workflow, install procedures and ADRs, listed in the [docs index](docs/README.md) |
 
 ## Roadmap
 
