@@ -36,6 +36,7 @@
       vars:
         journald_persistent: true
         journald_max_disk_size: 1024
+    - role: dnf_automatic
   tasks:
     - name: Disable the yggdrasil remote management service
       ansible.builtin.systemd_service:
