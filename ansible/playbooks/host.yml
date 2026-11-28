@@ -32,3 +32,7 @@
           - hostname: 2.rhel.pool.ntp.org
             pool: true
             iburst: true
+    - role: fedora.linux_system_roles.journald
+      vars:
+        journald_persistent: true
+        journald_max_disk_size: 1024
