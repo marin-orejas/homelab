@@ -7,7 +7,7 @@ This index lists every page in `docs/`, grouped by page type.
 | Page | Content |
 |---|---|
 | [Architecture](architecture.md) | Parts of the lab and how they connect |
-| [Workflow](workflow.md) | How a change reaches `main` |
+| [Workflow](workflow.md) | How a change reaches main |
 
 ## Procedures
 

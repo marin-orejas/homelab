@@ -19,19 +19,19 @@ flowchart LR
 | Machine | NUC | KVM VM on the desktop, 2 vCPU, 4 GiB RAM |
 | OS | RHEL 10 | RHEL 10 |
 | Network | Wi-Fi, static address `192.168.1.10` | libvirt NAT network `default`, DHCP |
-| Inventory | `production` group | `staging` group |
+| Inventory | production group | staging group |
 
 Every host role runs on `staging-rhel` first, then on `nuc-rhel`. The hand steps before Ansible are in [Installing RHEL on the NUC](installing-rhel-on-the-nuc.md) and [Creating the staging VM](creating-the-staging-vm.md).
 
 ## Control node
 
-Ansible runs on the Fedora desktop from a Python venv with the versions in `requirements-dev.txt`. These are the same versions that the `lint` check uses.
+Ansible runs on the Fedora desktop from a Python venv with the versions in `requirements-dev.txt`. These are the same versions that the lint check uses.
 
 The hosts have no Ansible installed. They need only SSH and Python.
 
 ## How a run works
 
-- Every command runs from `ansible/`, where Ansible reads `ansible.cfg` and picks the `production` inventory.
+- Every command runs from `ansible/`, where Ansible reads `ansible.cfg` and picks the production inventory.
 - A run on staging passes `-i inventory/staging`. Without it, a run reaches only the NUC.
 - Ansible connects over SSH with the host alias. User, address and key come from `~/.ssh/config` on the desktop, not from the repo.
 - On each host, it runs its modules with `/usr/bin/python3`, set in `group_vars/all.yml` of each inventory.

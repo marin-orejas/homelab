@@ -1,6 +1,6 @@
 # Workflow
 
-Every change reaches `main` through an issue, a branch and a pull request.
+Every change reaches main through an issue, a branch and a pull request.
 This page shows each step in order.
 
 ```mermaid
@@ -25,7 +25,7 @@ Each milestone starts with a planning session. It groups the milestone's planned
 
 ## Issues
 
-Each issue uses the Task form and covers one outcome: about half a day of work, usually 5 to 10 commits, a single session and a single PR. Small chores stay small, and work that does not fit a session splits into more issues. A squash merge turns each issue into a single commit on `main`, so a PR title that needs "and" between unrelated changes means two issues.
+Each issue uses the Task form and covers one outcome: about half a day of work, usually 5 to 10 commits, a single session and a single PR. Small chores stay small, and work that does not fit a session splits into more issues. A squash merge turns each issue into a single commit on main, so a PR title that needs "and" between unrelated changes means two issues.
 
 | Part | Rule |
 |---|---|
@@ -47,7 +47,7 @@ Each issue gets its own branch, named `<type>/<issue>-<slug>`. The type is the s
 
 ## Commits
 
-Commits follow Conventional Commits, always with a scope. The same rules apply to PR titles, because the PR title becomes the commit on `main`.
+Commits follow Conventional Commits, always with a scope. The same rules apply to PR titles, because the PR title becomes the commit on main.
 
 - The format is `<type>(<scope>): <description>`.
 - The description uses the imperative with a lowercase start, e.g. `add`, not `added`.
@@ -105,22 +105,22 @@ Each page in `docs/` has a single type, and the type sets its title and sections
 
 ## Pull requests
 
-The PR body follows the template with two sections: What changes and How it was checked.
+The PR body follows the template with two sections: "What changes" and "How it was checked".
 
 | Part | Rule |
 |---|---|
 | Title | Commit format, at most 66 characters, describes the whole change |
 | What changes | 2 or 3 sentences on what the PR does and why |
-| Issue link | `Closes #<n>`, or `Refs #<n>` when the proof only works on `main` |
+| Issue link | `Closes #<n>`, or `Refs #<n>` when the proof only works on main |
 | How it was checked | One short line per "Done when" item with its result, without terminal output |
-| Required check | `lint` from the `Lint` workflow: `yamllint --strict .` and `ansible-lint` |
+| Required check | lint from the Lint workflow: `yamllint --strict .` and `ansible-lint` |
 | Proof PR | Branch `test/<issue>-<slug>`, closed without merge, linked from the real PR |
 
 ## Merging
 
-The `protect-main` ruleset allows only squash merges into `main`, with signed commits, a passing `lint` check and an up-to-date branch. The squash commit is the PR title with ` (#<pr>)` and an empty body.
+The `protect-main` ruleset allows only squash merges into main, with signed commits, a passing lint check and an up-to-date branch. The squash commit is the PR title with ` (#<pr>)` and an empty body.
 
-1. Check that `lint` passes:
+1. Check that lint passes:
 
    ```bash
    gh pr checks <pr>
@@ -128,7 +128,7 @@ The `protect-main` ruleset allows only squash merges into `main`, with signed co
 
    Here `<pr>` is the pull request number.
 
-2. Merge the PR. This deletes the local and remote branch and switches to `main`:
+2. Merge the PR. This deletes the local and remote branch and switches to main:
 
    ```bash
    gh pr merge <pr> --squash --delete-branch
