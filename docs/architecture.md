@@ -28,6 +28,23 @@ Every host role runs on `staging-rhel` first, then on `nuc-rhel`. The hand steps
 - sshd accepts only key login. The System Role `sshd` turns password and keyboard-interactive login off in `/etc/ssh/sshd_config.d/00-ansible_system_role.conf`. sshd keeps the first value it reads, and this file sorts before `50-redhat.conf`.
 - firewalld allows only the `ssh` service, in the runtime and the permanent config. The System Role `firewall` removes `cockpit` and `dhcpv6-client`: Cockpit is not used, and the home network gives no DHCPv6 data.
 
+## Host baseline
+
+- The hostname is the inventory name, `nuc-rhel` or `staging-rhel`.
+- SELinux runs in enforcing mode with the targeted policy.
+- The system-wide crypto policy is `DEFAULT`. `FUTURE` would refuse RSA keys shorter than 3072 bits.
+- chrony syncs the clock with the RHEL pool `2.rhel.pool.ntp.org`.
+- journald keeps logs on disk in `/var/log/journal`, up to 1 GiB.
+- yggdrasil is stopped and disabled, so the Red Hat console cannot run playbooks on the host. The host stays registered, and Red Hat Lightspeed still gets its data.
+
+The System Roles `selinux`, `crypto_policies`, `timesync` and `journald` set these values. The hostname and yggdrasil are single tasks in `host.yml`.
+
+## Updates
+
+dnf-automatic installs security updates every night between 03:00 and 04:00. It reboots the host only when an updated package needs it, for example the kernel. No System Role covers dnf-automatic, so the own role `dnf_automatic` sets it up.
+
+The run is started by `dnf-automatic.timer`. Starting `dnf-automatic.service` by hand installs updates at once and can reboot the host.
+
 ## Control node
 
 Ansible runs on the Fedora desktop from a Python venv with the versions in `requirements-dev.txt`. These are the same versions that the lint check uses.
@@ -49,7 +66,8 @@ The hosts have no Ansible installed. They need only SSH and Python.
 | `ansible/ansible.cfg` | Default inventory, roles path, sudo password prompt |
 | `ansible/requirements.yml` | Collections, each pinned to an exact version |
 | `ansible/site.yml` | Entry point that imports the playbooks |
-| `ansible/playbooks/host.yml` | Host configuration with the System Roles `sshd` and `firewall` |
+| `ansible/playbooks/host.yml` | Host configuration with System Roles and the own role `dnf_automatic` |
+| `ansible/roles/dnf_automatic/` | Own role for nightly security updates |
 | `ansible/inventory/production/` | The NUC and its variables |
 | `ansible/inventory/staging/` | The staging VM and its variables |
 
