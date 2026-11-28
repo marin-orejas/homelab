@@ -8,3 +8,10 @@
         sshd_config:
           PasswordAuthentication: false
           KbdInteractiveAuthentication: false
+    - role: fedora.linux_system_roles.firewall
+      vars:
+        firewall:
+          - service: ssh
+            state: enabled
+          - service: [cockpit, dhcpv6-client]
+            state: disabled
