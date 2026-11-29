@@ -15,9 +15,11 @@ This index lists every page in `docs/`, grouped by page type.
 |---|---|
 | [Installing RHEL on the NUC](installing-rhel-on-the-nuc.md) | RHEL 10.3 on the NUC, up to the first Ansible run |
 | [Creating the staging VM](creating-the-staging-vm.md) | The KVM VM `staging-rhel` on the desktop, up to the first Ansible run |
+| [Scanning the host with OpenSCAP](scanning-the-host-with-openscap.md) | CIS Server Level 1 scan with the HTML report on the desktop |
 
 ## Decisions
 
 | ADR | Decision |
 |---|---|
 | [0001](adr/0001-manage-the-host-with-ansible.md) | Manage the host with Ansible and RHEL System Roles |
+| [0002](adr/0002-apply-cis-in-stages.md) | Apply CIS in stages |
