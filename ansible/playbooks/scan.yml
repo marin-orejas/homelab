@@ -1,0 +1,51 @@
+---
+- name: Scan the host against CIS Server Level 1
+  hosts: all
+  become: true
+  vars:
+    scan_datastream: /usr/share/xml/scap/ssg/content/ssg-rhel10-ds.xml
+    scan_profile: xccdf_org.ssgproject.content_profile_cis_server_l1
+    scan_report: "{{ inventory_hostname }}-cis-server-l1-{{ ansible_facts['date_time']['date'] }}.html"
+    scan_report_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/openscap-reports"
+  tasks:
+    - name: Install the OpenSCAP scanner and the SCAP content
+      ansible.builtin.dnf:
+        name:
+          - openscap-scanner
+          - scap-security-guide
+        state: present
+
+    - name: Create a temporary directory for the report
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: -openscap
+      register: scan_tmp
+
+    - name: Scan and copy the report to the desktop
+      block:
+        # oscap exits 2 when a rule fails or is unknown, a normal scan result.
+        - name: Scan the host with the CIS Server Level 1 profile
+          ansible.builtin.command:
+            argv:
+              - oscap
+              - xccdf
+              - eval
+              - --profile
+              - "{{ scan_profile }}"
+              - --report
+              - "{{ scan_tmp.path }}/report.html"
+              - "{{ scan_datastream }}"
+          register: scan_result
+          changed_when: false
+          failed_when: scan_result.rc not in [0, 2]
+
+        - name: Copy the report to the desktop
+          ansible.builtin.fetch:
+            src: "{{ scan_tmp.path }}/report.html"
+            dest: "{{ scan_report_dir }}/{{ scan_report }}"
+            flat: true
+      always:
+        - name: Remove the temporary directory
+          ansible.builtin.file:
+            path: "{{ scan_tmp.path }}"
+            state: absent
