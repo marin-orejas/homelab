@@ -34,7 +34,7 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 | Topic | Status |
 |---|---|
 | Foundation: repo reset, ruleset, templates, CI lint, workflow docs | done |
-| Host: Ansible configuration and hardening of the NUC | in progress |
+| Host: Ansible configuration and hardening of the NUC | done |
 | Repo security: dependency updates, workflow hardening and secret protection | planned |
 | Cluster: k3s on the NUC, installed and hardened by Ansible | planned |
 | GitOps: Argo CD manages itself and everything in the cluster | planned |
