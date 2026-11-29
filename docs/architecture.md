@@ -45,6 +45,19 @@ dnf-automatic installs security updates every night between 03:00 and 04:00. It 
 
 The run is started by `dnf-automatic.timer`. Starting `dnf-automatic.service` by hand installs updates at once and can reboot the host.
 
+## CIS baseline
+
+The OpenSCAP scan on 2026-11-29 measured `nuc-rhel` against the CIS Server Level 1 profile from `scap-security-guide` 0.1.82.
+
+| Result | Value |
+|---|---|
+| Score | 77.05% |
+| Rules passed | 176 |
+| Rules failed | 116 |
+| Rules not applicable | 32 |
+
+The score uses the default XCCDF model, so it is not the share of passed rules. The failed rules are fixed in stages, see [ADR 0002](adr/0002-apply-cis-in-stages.md). [Scanning the host with OpenSCAP](scanning-the-host-with-openscap.md) shows how to run the scan.
+
 ## Control node
 
 Ansible runs on the Fedora desktop from a Python venv with the versions in `requirements-dev.txt`. These are the same versions that the lint check uses.
@@ -67,6 +80,7 @@ The hosts have no Ansible installed. They need only SSH and Python.
 | `ansible/requirements.yml` | Collections, each pinned to an exact version |
 | `ansible/site.yml` | Entry point that imports the playbooks |
 | `ansible/playbooks/host.yml` | Host configuration with System Roles and the own role `dnf_automatic` |
+| `ansible/playbooks/scan.yml` | OpenSCAP scan against CIS Server Level 1, not imported in `site.yml` |
 | `ansible/roles/dnf_automatic/` | Own role for nightly security updates |
 | `ansible/inventory/production/` | The NUC and its variables |
 | `ansible/inventory/staging/` | The staging VM and its variables |
