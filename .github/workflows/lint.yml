@@ -5,6 +5,10 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -24,3 +28,4 @@ jobs:
       - run: yamllint --strict .
       - run: ansible-galaxy collection install -r ansible/requirements.yml
       - run: ansible-lint
+    timeout-minutes: 10
