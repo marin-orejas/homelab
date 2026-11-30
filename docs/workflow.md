@@ -113,8 +113,26 @@ The PR body follows the template with two sections: "What changes" and "How it w
 | What changes | 2 or 3 sentences on what the PR does and why |
 | Issue link | `Closes #<n>`, or `Refs #<n>` when the proof only works on main |
 | How it was checked | One short line per "Done when" item with its result, without terminal output |
-| Required check | lint from the Lint workflow: `yamllint --strict .` and `ansible-lint` |
+| Required check | lint, see [Lint check](#lint-check) |
 | Proof PR | Branch `test/<issue>-<slug>`, closed without merge, linked from the real PR |
+
+## Lint check
+
+The Lint workflow runs a single job, lint, on each pull request to main. The `protect-main` ruleset requires it to pass. A new push cancels the older run on the same pull request, and a run stops after 10 minutes.
+
+The job runs these tools in order and stops at the first one that fails:
+
+| Tool | Checks |
+|---|---|
+| yamllint | YAML syntax and style in the whole repo |
+| actionlint | Workflow syntax, expressions and the shell scripts in `run:` steps |
+| zizmor | Workflow security: template injection, permissions, credentials and pinning |
+| ansible-lint | Ansible playbooks and roles |
+
+- yamllint, zizmor and ansible-lint are pinned in `requirements-dev.txt`, so local runs use the same versions.
+- actionlint runs from the official image `rhysd/actionlint`, pinned by tag and digest in `lint.yml`. The image includes ShellCheck, so local runs check the same shell scripts.
+- zizmor gets the workflow token, so it also checks through the GitHub API that each pinned commit comes from the action's own repository.
+- Actions are pinned to a full commit SHA with a `# vX.Y.Z` comment.
 
 ## Merging
 
