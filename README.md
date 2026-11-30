@@ -9,7 +9,7 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 
 - The host is a single Intel NUC on RHEL 10 with a static LAN address.
 - Every change reaches main through a pull request and a squash merge.
-- A required lint check runs yamllint and ansible-lint on each pull request.
+- A required lint check runs yamllint, actionlint, zizmor and ansible-lint on each pull request.
 - Version 1 ran 9 Docker containers and served 117 films and 10 series.
 
 ## Tech stack
@@ -19,7 +19,7 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 | Host | RHEL 10, Ansible |
 | Cluster | k3s |
 | Delivery | Argo CD |
-| CI | GitHub Actions, yamllint, ansible-lint |
+| CI | GitHub Actions, yamllint, actionlint, zizmor, ansible-lint |
 
 ## Project structure
 
