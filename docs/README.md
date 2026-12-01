@@ -17,6 +17,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Creating the staging VM](procedures/creating-the-staging-vm.md) | The KVM VM `staging-rhel` on the desktop, up to the first Ansible run |
 | [Scanning the host with OpenSCAP](procedures/scanning-the-host-with-openscap.md) | CIS Server Level 1 scan with the HTML report on the desktop |
 | [Running the host playbooks](procedures/running-the-host-playbooks.md) | `site.yml` on the staging VM, then on the NUC, and a second run with `changed=0` |
+| [Installing the pre-commit hook](procedures/installing-the-pre-commit-hook.md) | gitleaks hook that scans each commit for secrets and UUIDs |
 
 ## Decisions
 
@@ -24,3 +25,4 @@ This index lists every page in `docs/`, grouped by page type.
 |---|---|
 | [0001](adr/0001-manage-the-host-with-ansible.md) | Manage the host with Ansible and RHEL System Roles |
 | [0002](adr/0002-apply-cis-in-stages.md) | Apply CIS in stages |
+| [0003](adr/0003-catch-secrets-with-push-protection-and-gitleaks.md) | Catch secrets with push protection and gitleaks |
