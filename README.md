@@ -10,6 +10,7 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 - The host is a single Intel NUC on RHEL 10 with a static LAN address.
 - Every change reaches main through a pull request and a squash merge.
 - A required lint check runs gitleaks, yamllint, actionlint, zizmor and ansible-lint on each pull request.
+- Renovate opens a weekly pull request for each group of pinned versions, and each one passes the same lint check.
 - Version 1 ran 9 Docker containers and served 117 films and 10 series.
 
 ## Tech stack
@@ -19,7 +20,7 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 | Host | RHEL 10, Ansible |
 | Cluster | k3s |
 | Delivery | Argo CD |
-| CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint |
+| CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint, Renovate |
 
 ## Project structure
 

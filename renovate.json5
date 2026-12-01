@@ -1,0 +1,49 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    ":enablePreCommit",
+    "helpers:pinGitHubActionDigests",
+    "schedule:weekly",
+  ],
+  semanticCommits: "enabled",
+  minimumReleaseAge: "7 days",
+  customManagers: [
+    {
+      // gitleaks runs from a docker run line, which no built-in manager reads.
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/workflows/lint\\.yml$/"],
+      matchStrings: [
+        "(?<depName>ghcr\\.io/gitleaks/gitleaks):(?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
+  ],
+  packageRules: [
+    {
+      matchManagers: ["github-actions"],
+      groupName: "actions",
+      semanticCommitType: "ci",
+      semanticCommitScope: "github",
+    },
+    {
+      matchManagers: ["pip_requirements"],
+      groupName: "python tools",
+      semanticCommitType: "build",
+      semanticCommitScope: "repo",
+    },
+    {
+      matchManagers: ["ansible-galaxy"],
+      groupName: "ansible collections",
+      semanticCommitType: "build",
+      semanticCommitScope: "ansible",
+    },
+    {
+      // ADR 0003: the image in lint.yml and the hook move to a new version together.
+      matchManagers: ["custom.regex", "pre-commit"],
+      groupName: "gitleaks",
+      semanticCommitType: "ci",
+      semanticCommitScope: "github",
+    },
+  ],
+}

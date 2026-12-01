@@ -26,3 +26,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0001](adr/0001-manage-the-host-with-ansible.md) | Manage the host with Ansible and RHEL System Roles |
 | [0002](adr/0002-apply-cis-in-stages.md) | Apply CIS in stages |
 | [0003](adr/0003-catch-secrets-with-push-protection-and-gitleaks.md) | Catch secrets with push protection and gitleaks |
+| [0004](adr/0004-use-renovate.md) | Use Renovate |
