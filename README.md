@@ -1,6 +1,7 @@
 # Homelab
 
 ![Status: in progress](https://img.shields.io/badge/status-in%20progress-bf8700?style=flat-square)
+[![License](https://img.shields.io/github/license/marin-orejas/homelab?style=flat-square)](LICENSE)
 
 Single-node k3s lab on an Intel NUC, run with Ansible, Argo CD and pull requests to a protected main branch.
 Version 2 is in progress, and version 1, a Docker Compose media server, is kept at the [v1.0.0 release](https://github.com/marin-orejas/homelab/releases/tag/v1.0.0).
@@ -45,4 +46,4 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 
 ## License
 
-No license yet, so all rights are reserved.
+MIT, see [LICENSE](LICENSE).
