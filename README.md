@@ -6,6 +6,21 @@
 Single-node k3s lab on an Intel NUC, run with Ansible, Argo CD and pull requests to a protected main branch.
 Version 2 is in progress, and version 1, a Docker Compose media server, is kept at the [v1.0.0 release](https://github.com/marin-orejas/homelab/releases/tag/v1.0.0).
 
+```mermaid
+flowchart LR
+    subgraph github["GitHub"]
+        renovate["Renovate"] -- weekly PR --> pr["Pull request"]
+        pr -- "lint check, squash merge" --> main["main"]
+    end
+    subgraph desktop["Fedora desktop"]
+        ansible["Ansible"]
+        staging["staging-rhel: KVM VM, RHEL 10"]
+    end
+    desktop -- PR --> pr
+    ansible -- SSH --> staging
+    ansible -- SSH --> nuc["nuc-rhel: NUC, RHEL 10"]
+```
+
 ## Highlights
 
 - The host is a single Intel NUC on RHEL 10 with a static LAN address.
@@ -37,7 +52,7 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 |---|---|
 | Foundation: ruleset, templates and CI lint | done |
 | Host: Ansible configuration and hardening of the NUC | done |
-| Repo security: dependency updates, workflow hardening and secret protection | in progress |
+| Repo security: dependency updates, workflow hardening and secret protection | done |
 | Cluster: k3s installed by Ansible and managed by Argo CD | planned |
 | Platform: HTTPS names, remote access and cluster policies | planned |
 | Observability: metrics, logs and alerts to the phone | planned |
