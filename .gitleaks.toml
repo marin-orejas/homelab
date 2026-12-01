@@ -1,0 +1,8 @@
+[extend]
+useDefault = true
+
+# A UUID names a disk, a partition or a machine, so it identifies the hardware.
+[[rules]]
+id = "uuid"
+description = "UUID of a disk, partition or machine"
+regex = '''(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b'''
