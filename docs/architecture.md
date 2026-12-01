@@ -21,7 +21,7 @@ flowchart LR
 | Network | Wi-Fi, static address `192.168.1.10` | libvirt NAT network `default`, DHCP |
 | Inventory | production group | staging group |
 
-Every host role runs on `staging-rhel` first, then on `nuc-rhel`. The hand steps before Ansible are in [Installing RHEL on the NUC](installing-rhel-on-the-nuc.md) and [Creating the staging VM](creating-the-staging-vm.md).
+Every host role runs on `staging-rhel` first, then on `nuc-rhel`. The hand steps before Ansible are in [Installing RHEL on the NUC](procedures/installing-rhel-on-the-nuc.md) and [Creating the staging VM](procedures/creating-the-staging-vm.md).
 
 ## Host access
 
@@ -56,7 +56,7 @@ The OpenSCAP scan on 2026-11-29 measured `nuc-rhel` against the CIS Server Level
 | Rules failed | 116 |
 | Rules not applicable | 32 |
 
-The score uses the default XCCDF model, so it is not the share of passed rules. The failed rules are fixed in stages, see [ADR 0002](adr/0002-apply-cis-in-stages.md). [Scanning the host with OpenSCAP](scanning-the-host-with-openscap.md) shows how to run the scan.
+The score uses the default XCCDF model, so it is not the share of passed rules. The failed rules are fixed in stages, see [ADR 0002](adr/0002-apply-cis-in-stages.md). [Scanning the host with OpenSCAP](procedures/scanning-the-host-with-openscap.md) shows how to run the scan.
 
 ## Control node
 
