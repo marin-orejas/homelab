@@ -81,6 +81,7 @@ The scope is a single lowercase word for the part of the repo that changes. A co
 | `.gitignore`, `.gitattributes`, `LICENSE`, rest of `.github/` | `chore(repo)` |
 | `.github/workflows/` | `ci(github)` |
 | `ansible/` | `<type>(ansible)` |
+| `renovate.json5` | `ci(renovate)` |
 
 ## Docs
 
@@ -138,6 +139,23 @@ The job runs these tools in order and stops at the first one that fails:
 - gitleaks exits with 0 when git cannot read the history, so the gitleaks step also fails when it scans no commits.
 - zizmor gets the workflow token, so it also checks through the GitHub API that each pinned commit comes from the action's own repository.
 - Actions are pinned to a full commit SHA with a `# vX.Y.Z` comment.
+
+## Dependency updates
+
+Renovate opens a pull request when a pinned version has a new release. Its config is in `renovate.json5`, and [ADR 0004](adr/0004-use-renovate.md) explains the choice.
+
+| Group | Files | Title prefix |
+|---|---|---|
+| actions | `.github/workflows/` | `ci(github)` |
+| gitleaks | `lint.yml` and `.pre-commit-config.yaml` | `ci(github)` |
+| python tools | `requirements-dev.txt` | `build(repo)` |
+| ansible collections | `ansible/requirements.yml` | `build(ansible)` |
+
+- Renovate runs once a week and opens a pull request only for a release that is at least 7 days old.
+- Each group gets a single pull request. The Dependency Dashboard issue lists every tracked dependency and its pending updates.
+- A Dependabot alert gets its own pull request outside the weekly schedule.
+- Action updates keep the full commit SHA and the version comment.
+- A Renovate pull request is merged like any other. I read the release notes, wait for lint and merge it as in [Merging](#merging).
 
 ## Merging
 
