@@ -126,6 +126,7 @@ The job runs these tools in order and stops at the first one that fails:
 
 | Tool | Checks |
 |---|---|
+| gitleaks | Secrets and UUIDs in the commits of the pull request |
 | yamllint | YAML syntax and style in the whole repo |
 | actionlint | Workflow syntax, expressions and the shell scripts in `run:` steps |
 | zizmor | Workflow security: template injection, permissions, credentials and pinning |
@@ -133,6 +134,7 @@ The job runs these tools in order and stops at the first one that fails:
 
 - yamllint, zizmor and ansible-lint are pinned in `requirements-dev.txt`, so local runs use the same versions.
 - actionlint runs from the official image `rhysd/actionlint`, pinned by tag and digest in `lint.yml`. The image includes ShellCheck, so local runs check the same shell scripts.
+- gitleaks runs from the official image `gitleaks/gitleaks`, pinned by tag and digest in `lint.yml`, with the rules in `.gitleaks.toml`. The pre-commit hook uses the same version, see [Installing the pre-commit hook](procedures/installing-the-pre-commit-hook.md).
 - zizmor gets the workflow token, so it also checks through the GitHub API that each pinned commit comes from the action's own repository.
 - Actions are pinned to a full commit SHA with a `# vX.Y.Z` comment.
 
