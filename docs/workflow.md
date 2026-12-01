@@ -159,7 +159,7 @@ Renovate opens a pull request when a pinned version has a new release. Its confi
 
 ## Merging
 
-The `protect-main` ruleset allows only squash merges into main, with signed commits, a passing lint check and an up-to-date branch. The squash commit is the PR title with ` (#<pr>)` and an empty body.
+The `protect-main` ruleset allows only squash merges into main, with signed commits, a passing lint check and an up-to-date branch. The squash commit is the PR title with ` (#<pr>)` and an empty body, except for the `Co-authored-by` line GitHub adds to a Renovate PR.
 
 1. Check that lint passes:
 
