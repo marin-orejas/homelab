@@ -20,17 +20,19 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - uses: docker://ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-        # The runner owns the workspace and sets HOME, so git in the container skips the image's
-        # safe.directory. gitleaks then scans 0 commits and still passes.
+      # gitleaks exits with 0 when git cannot read the history (gitleaks/gitleaks#2129), so the step also
+      # needs at least 1 scanned commit. shell: bash adds pipefail, so a leak still fails the step through tee.
+      # --no-color keeps colour codes out of the log line that grep reads.
+      - shell: bash
         env:
-          GIT_CONFIG_COUNT: "1"
-          GIT_CONFIG_KEY_0: safe.directory
-          GIT_CONFIG_VALUE_0: /github/workspace
-        with:
-          args: >-
-            git --config .gitleaks.toml --redact --no-banner --verbose
-            --log-opts=${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docker run --rm -v "$PWD:/repo:ro" -w /repo \
+            ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f \
+            git --no-color --config .gitleaks.toml --redact --no-banner --verbose --log-opts="$BASE_SHA..$HEAD_SHA" \
+            2>&1 | tee "$RUNNER_TEMP/gitleaks.log"
+          grep -q ' [1-9][0-9]* commits scanned' "$RUNNER_TEMP/gitleaks.log"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.14"
