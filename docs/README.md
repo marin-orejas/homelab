@@ -13,9 +13,10 @@ This index lists every page in `docs/`, grouped by page type.
 
 | Page | Content |
 |---|---|
-| [Installing RHEL on the NUC](installing-rhel-on-the-nuc.md) | RHEL 10.3 on the NUC, up to the first Ansible run |
-| [Creating the staging VM](creating-the-staging-vm.md) | The KVM VM `staging-rhel` on the desktop, up to the first Ansible run |
-| [Scanning the host with OpenSCAP](scanning-the-host-with-openscap.md) | CIS Server Level 1 scan with the HTML report on the desktop |
+| [Installing RHEL on the NUC](procedures/installing-rhel-on-the-nuc.md) | RHEL 10.3 on the NUC, up to the first Ansible run |
+| [Creating the staging VM](procedures/creating-the-staging-vm.md) | The KVM VM `staging-rhel` on the desktop, up to the first Ansible run |
+| [Scanning the host with OpenSCAP](procedures/scanning-the-host-with-openscap.md) | CIS Server Level 1 scan with the HTML report on the desktop |
+| [Running the host playbooks](procedures/running-the-host-playbooks.md) | `site.yml` on the staging VM, then on the NUC, and a second run with `changed=0` |
 
 ## Decisions
 

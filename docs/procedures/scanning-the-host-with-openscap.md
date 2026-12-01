@@ -4,7 +4,7 @@ This page scans a host against the CIS Server Level 1 profile with OpenSCAP and 
 
 ## Prerequisites
 
-- Ansible in the venv with the versions in `requirements-dev.txt`, and the collections from `ansible/requirements.yml`.
+- The venv and the collections from [Running the host playbooks](running-the-host-playbooks.md).
 - SSH access to the host and its sudo password.
 
 ## Procedure
@@ -23,15 +23,13 @@ This page scans a host against the CIS Server Level 1 profile with OpenSCAP and 
 
    To scan the staging VM, add `-i inventory/staging`.
 
-3. Open the report in the browser:
+3. Open the report in the browser. It has the IP and MAC addresses of the host, so it stays in `~/openscap-reports/` and never goes into the repo:
 
    ```bash
    xdg-open ~/openscap-reports/nuc-rhel-cis-server-l1-<date>.html
    ```
 
    `<date>` is the date of the scan, for example `2026-11-29`.
-
-The report has the IP and MAC addresses of the host, so it stays in `~/openscap-reports/` and never goes into the repo.
 
 ## Verification
 

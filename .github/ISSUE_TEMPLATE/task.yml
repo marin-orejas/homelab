@@ -1,6 +1,6 @@
 ---
 name: Task
-description: One outcome, done in one session and one PR
+description: One outcome, done in one PR
 body:
   - type: textarea
     id: goal

@@ -27,22 +27,20 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 |---|---|
 | [`.github/`](.github/) | Lint workflow, issue and PR templates |
 | [`ansible/`](ansible/) | Host configuration, with inventories for the NUC and the staging VM |
-| [`docs/`](docs/) | Architecture, workflow, install procedures and ADRs, listed in the [docs index](docs/README.md) |
+| [`docs/`](docs/) | Architecture, workflow, procedures and ADRs, listed in the [docs index](docs/README.md) |
 
 ## Roadmap
 
 | Topic | Status |
 |---|---|
-| Foundation: repo reset, ruleset, templates, CI lint, workflow docs | done |
+| Foundation: ruleset, templates and CI lint | done |
 | Host: Ansible configuration and hardening of the NUC | done |
 | Repo security: dependency updates, workflow hardening and secret protection | in progress |
-| Cluster: k3s on the NUC, installed and hardened by Ansible | planned |
-| GitOps: Argo CD manages itself and everything in the cluster | planned |
-| Platform: HTTPS names, DNS, remote access and cluster policies | planned |
+| Cluster: k3s installed by Ansible and managed by Argo CD | planned |
+| Platform: HTTPS names, remote access and cluster policies | planned |
 | Observability: metrics, logs and alerts to the phone | planned |
-| Backup and recovery: off-site backups, tested restores and a measured rebuild | planned |
-| Apps: own app with CI/CD, stateful apps and SLOs | planned |
-| Operations: upgrades, game days, CIS remediation and the v2 release | planned |
+| Backup and recovery: off-site backups, tested restores and the v2.0.0 release | planned |
+| Apps: own app with CI/CD, then self-hosted apps | planned |
 
 ## License
 

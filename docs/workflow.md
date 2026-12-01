@@ -25,10 +25,12 @@ Each milestone starts with a planning session. It groups the milestone's planned
 
 ## Issues
 
-Each issue uses the Task form and covers one outcome: about half a day of work, usually 5 to 10 commits, a single session and a single PR. Small chores stay small, and work that does not fit a session splits into more issues. A squash merge turns each issue into a single commit on main, so a PR title that needs "and" between unrelated changes means two issues.
+Each issue uses the Task form and covers one outcome in a single PR, which may take more than one session. A squash merge turns each issue into a single commit on main, so a PR title that needs "and" between unrelated changes means two issues.
 
 | Part | Rule |
 |---|---|
+| Size | One outcome and one PR. A small chore joins the issue that touches the same files |
+| Split | Only when the PR is too big to review in one sitting |
 | Title | Imperative sentence without a period, e.g. `Add the issue template` |
 | Goal | What is true when the work is done, and why, in 1 or 2 sentences |
 | Done when | At most 5 outcomes you can see, in plain words, without commands or output, e.g. `Password login over SSH is refused on both hosts` |
@@ -54,7 +56,7 @@ Commits follow Conventional Commits, always with a scope. The same rules apply t
 - The whole title has at most 72 characters and no period at the end.
 - A body comes only when the title misses something important, in at most 3 sentences.
 - A breaking change gets `!` after the scope, and the body says what to change.
-- A commit holds a single logical change, and files go in by name with `git add <path>`.
+- A commit holds a single logical change with its docs, and files go in by name with `git add <path>`.
 - Secrets, serial numbers, UUIDs, `.env` files and build output never go in a commit.
 
 | Type | Use |
@@ -84,12 +86,12 @@ The scope is a single lowercase word for the part of the repo that changes. A co
 
 Each page in `docs/` has a single type, and the type sets its title and sections. A page goes into the same PR as the change it describes, so the docs never lag behind the code.
 
-| Type | Use | Title | Sections |
-|---|---|---|---|
-| Concept | How something works and why | Noun phrase, e.g. `Architecture` | Free, by topic |
-| Procedure | One task from start to end | Gerund, e.g. `Installing k3s` | Prerequisites, Procedure, Verification, Additional resources |
-| Runbook | One failure and how to fix it | Symptom, e.g. `Node not ready` | Meaning, Impact, Diagnosis, Mitigation, Verification |
-| ADR | One bigger decision | Number and decision, e.g. `0001: Use k3s` | Context, Decision, Consequences |
+| Type | Folder | Use | Title | Sections |
+|---|---|---|---|---|
+| Concept | `docs/` | How something works and why | Noun phrase, e.g. `Architecture` | Free, by topic |
+| Procedure | `docs/procedures/` | One task from start to end | Gerund, e.g. `Installing k3s` | Prerequisites, Procedure, Verification, Additional resources |
+| Runbook | `docs/runbooks/` | One failure and how to fix it | Symptom, e.g. `Node not ready` | Meaning, Impact, Diagnosis, Mitigation, Verification |
+| ADR | `docs/adr/` | One bigger decision | Number and decision, e.g. `0001: Use k3s` | Context, Decision, Consequences |
 
 | Change | Page in the same PR |
 |---|---|
