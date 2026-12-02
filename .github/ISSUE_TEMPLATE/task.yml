@@ -1,12 +1,14 @@
 ---
 name: Task
-description: One outcome, done in one PR
+description: One capability, done in one PR
 body:
   - type: textarea
     id: goal
     attributes:
       label: Goal
-      description: What is true when this is done, and why. One or two sentences.
+      description: >-
+        What is true when this capability is done, and why. One or two
+        sentences in present simple.
     validations:
       required: true
   - type: textarea
@@ -14,7 +16,8 @@ body:
     attributes:
       label: Done when
       description: >-
-        At most 5 outcomes you can see, in plain words. No commands or output.
+        At most 5 items. Each item is an outcome you can see, in present
+        simple and plain words, without a full stop. No commands or output.
       placeholder: |
         - [ ] Password login over SSH is refused on both hosts
         - [ ] A second `site.yml` run reports `changed=0`
