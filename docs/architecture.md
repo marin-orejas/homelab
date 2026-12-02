@@ -67,3 +67,14 @@ Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcin
 - `nuc-rhel` pins its node IP to `192.168.1.10`, because a plugged cable changes the default route. `staging-rhel` uses its DHCP address.
 - firewalld opens only the API port to the LAN. The pod and service ranges sit in the `trusted` zone, or firewalld drops the traffic between pods and to the cluster DNS.
 - k3s runs on IPv4 only, because the home network gives no global IPv6 address.
+
+## k3s hardening
+
+The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardening-guide) for v1.29 and newer.
+
+- The kubelet refuses to start when 4 kernel parameters differ from its defaults. The role sets them in `/etc/sysctl.d/90-kubelet.conf` before k3s starts.
+- Pod Security enforces `restricted` in every namespace except `kube-system`, where the bundled parts run. A pod that runs as root or keeps its capabilities is rejected.
+- The audit log records every API request at the `Metadata` level, so request bodies and Secret values stay out of it. It keeps 10 files of 100 MB for 30 days, in a folder with mode `700`.
+- Secrets are encrypted with AES-CBC in etcd and its snapshots. The key sits on the node, so the encryption protects the snapshots, not a node where someone has root.
+- EventRateLimit caps Events per namespace and per user, with the example limits from the Kubernetes docs.
+- The admission and audit configs sit in `/etc/rancher/k3s/` next to `config.yaml`, not in `/var/lib/rancher/k3s/server/` as in the guide. `/etc` holds the config, and `/var/lib` holds the k3s state.

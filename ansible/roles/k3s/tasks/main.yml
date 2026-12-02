@@ -6,6 +6,18 @@
       - container-selinux
     state: present
 
+- name: Set the kernel parameters the kubelet checks
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-kubelet.conf
+    sysctl_set: true
+  loop:
+    - { name: vm.panic_on_oom, value: "0" }
+    - { name: vm.overcommit_memory, value: "1" }
+    - { name: kernel.panic, value: "10" }
+    - { name: kernel.panic_on_oops, value: "1" }
+
 - name: Trust the Rancher testing key that signs k3s-selinux
   ansible.builtin.rpm_key:
     key: "{{ k3s_selinux_key_url }}"
@@ -28,6 +40,17 @@
     src: config.yaml.j2
     dest: /etc/rancher/k3s/config.yaml
     mode: "0600"
+  notify: Restart k3s
+
+- name: Write the admission and audit configs
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "/etc/rancher/k3s/{{ item }}"
+    mode: "0600"
+  loop:
+    - admission.yaml
+    - event-rate-limit.yaml
+    - audit.yaml
   notify: Restart k3s
 
 - name: Download the installer of the pinned k3s version
@@ -55,3 +78,9 @@
     name: k3s
     enabled: true
     state: started
+
+- name: Restrict the audit log directory
+  ansible.builtin.file:
+    path: /var/lib/rancher/k3s/server/logs
+    state: directory
+    mode: "0700"
