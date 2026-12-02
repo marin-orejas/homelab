@@ -64,6 +64,7 @@ Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcin
 - The installer would pick the el9 SELinux policy, so it skips the policy RPM. The role installs the el10 RPM from a `k3s-selinux` testing release.
 - The Rancher testing key signs that RPM, and the role checks the key by its fingerprint. The key expires on 24 June 2028.
 - The installer labels the binary for SELinux only when it installs the policy RPM itself. The role sets the label, then starts k3s, because systemd cannot run the binary without it.
+- A new pinned version reruns the installer, which replaces the binary but does not restart k3s. The role labels the new binary first and restarts k3s after it.
 - `nuc-rhel` pins its node IP to `192.168.1.10`, because a plugged cable changes the default route. `staging-rhel` uses its DHCP address.
 - firewalld opens only the API port to the LAN. The pod and service ranges sit in the `trusted` zone, or firewalld drops the traffic between pods and to the cluster DNS.
 - k3s runs on IPv4 only, because the home network gives no global IPv6 address.

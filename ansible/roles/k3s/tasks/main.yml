@@ -59,10 +59,19 @@
     dest: "/usr/local/libexec/k3s-install-{{ k3s_version }}.sh"
     mode: "0700"
 
-- name: Install k3s
+- name: Read the installed k3s version
+  ansible.builtin.command:
+    cmd: /usr/local/bin/k3s --version
+  register: k3s_installed
+  changed_when: false
+  failed_when: false
+
+- name: Install or upgrade k3s to the pinned version
   ansible.builtin.command:
     cmd: "/usr/local/libexec/k3s-install-{{ k3s_version }}.sh"
-    creates: /usr/local/bin/k3s
+  when: k3s_installed.rc != 0 or k3s_installed.stdout_lines[0].split()[2] != k3s_version
+  changed_when: true
+  notify: Restart k3s
   environment:
     INSTALL_K3S_VERSION: "{{ k3s_version }}"
     INSTALL_K3S_SKIP_SELINUX_RPM: "true"
