@@ -1,15 +1,22 @@
 # Architecture
 
-This page shows the parts of the lab and how they connect. It covers the host layer, which Ansible configures from the desktop.
+This page shows the parts of the lab and how they connect. It covers the host layer and the k3s layer, which Ansible configures from the desktop.
 
 ```mermaid
 flowchart LR
     subgraph desktop["Fedora desktop"]
         ansible["Ansible"]
-        staging["staging-rhel: KVM VM, RHEL 10"]
+        kubectl["kubectl"]
+        subgraph staging["staging-rhel: KVM VM, RHEL 10"]
+            k3s_staging["k3s"]
+        end
+    end
+    subgraph nuc["nuc-rhel: NUC, RHEL 10"]
+        k3s_nuc["k3s"]
     end
     ansible -- SSH --> staging
-    ansible -- SSH --> nuc["nuc-rhel: NUC, RHEL 10"]
+    ansible -- SSH --> nuc
+    kubectl -- HTTPS --> k3s_nuc
 ```
 
 ## Hosts
@@ -50,3 +57,28 @@ The OpenSCAP scan on 2026-11-29 measured `nuc-rhel` against the CIS Server Level
 | Rules not applicable | 32 |
 
 The score uses the default XCCDF model, so it is not the share of passed rules. The failed rules are fixed in stages, see [ADR 0002](adr/0002-apply-cis-in-stages.md). [Scanning the host with OpenSCAP](procedures/scanning-the-host-with-openscap.md) shows how to run the scan.
+
+## k3s
+
+Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcing. The own role `k3s` installs the pinned version, see [ADR 0005](adr/0005-use-k3s.md) and [ADR 0006](adr/0006-use-embedded-etcd.md).
+
+- The installer comes from the tag of the pinned version. It checks the k3s binary against the SHA-256 sum of the same release.
+- The installer would pick the el9 SELinux policy, so it skips the policy RPM. The role installs the el10 RPM from a `k3s-selinux` testing release.
+- The Rancher testing key signs that RPM, and the role checks the key by its fingerprint. The key expires on 24 June 2028.
+- The installer labels the binary for SELinux only when it installs the policy RPM itself. The role sets the label, then starts k3s, because systemd cannot run the binary without it.
+- A new pinned version reruns the installer, which replaces the binary but does not restart k3s. The role labels the new binary first and restarts k3s after it.
+- `nuc-rhel` pins its node IP to `192.168.1.10`, because a plugged cable changes the default route. `staging-rhel` uses its DHCP address.
+- firewalld opens only the API port to the LAN. The pod and service ranges sit in the `trusted` zone, or firewalld drops the traffic between pods and to the cluster DNS.
+- kubectl on the desktop reaches only `nuc-rhel`, as [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) shows. On `staging-rhel`, `k3s kubectl` runs on the VM itself.
+- k3s runs on IPv4 only, because the home network gives no global IPv6 address.
+
+## k3s hardening
+
+The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardening-guide) for v1.29 and newer.
+
+- The kubelet refuses to start when 4 kernel parameters differ from its defaults. The role sets them in `/etc/sysctl.d/90-kubelet.conf` before k3s starts.
+- Pod Security enforces `restricted` in every namespace except `kube-system`, where the bundled parts run. A pod that runs as root or keeps its capabilities is rejected.
+- The audit log records every API request at the `Metadata` level, so request bodies and Secret values stay out of it. It keeps 10 files of 100 MB for 30 days, in a folder with mode `700`.
+- Secrets are encrypted with AES-CBC in etcd and its snapshots. The key sits on the node, so the encryption protects the snapshots, not a node where someone has root.
+- EventRateLimit caps Events per namespace and per user, with the example limits from the Kubernetes docs.
+- The admission and audit configs sit in `/etc/rancher/k3s/` next to `config.yaml`, not in `/var/lib/rancher/k3s/server/` as in the guide. `/etc` holds the config, and `/var/lib` holds the k3s state.

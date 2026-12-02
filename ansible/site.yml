@@ -1,3 +1,6 @@
 ---
 - name: Configure the host
   ansible.builtin.import_playbook: playbooks/host.yml
+
+- name: Install k3s
+  ansible.builtin.import_playbook: playbooks/k3s.yml

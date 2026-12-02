@@ -14,16 +14,23 @@ flowchart LR
     end
     subgraph desktop["Fedora desktop"]
         ansible["Ansible"]
-        staging["staging-rhel: KVM VM, RHEL 10"]
+        kubectl["kubectl"]
+        subgraph staging["staging-rhel: KVM VM, RHEL 10"]
+            k3s_staging["k3s"]
+        end
+    end
+    subgraph nuc["nuc-rhel: NUC, RHEL 10"]
+        k3s_nuc["k3s"]
     end
     desktop -- PR --> pr
     ansible -- SSH --> staging
-    ansible -- SSH --> nuc["nuc-rhel: NUC, RHEL 10"]
+    ansible -- SSH --> nuc
+    kubectl -- HTTPS --> k3s_nuc
 ```
 
 ## Highlights
 
-- The host is a single Intel NUC on RHEL 10 with a static LAN address.
+- A single Intel NUC on RHEL 10 runs k3s on embedded etcd, with SELinux enforcing and the restricted Pod Security standard.
 - Every change reaches main through a pull request and a squash merge.
 - A required lint check runs gitleaks, yamllint, actionlint, zizmor and ansible-lint on each pull request.
 - Renovate opens a weekly pull request for each group of pinned versions, and each one passes the same lint check.
@@ -43,7 +50,7 @@ flowchart LR
 | Folder | Contents |
 |---|---|
 | [`.github/`](.github/) | Lint workflow, issue and PR templates |
-| [`ansible/`](ansible/) | Host configuration, with inventories for the NUC and the staging VM |
+| [`ansible/`](ansible/) | Host configuration and the k3s install, with inventories for the NUC and the staging VM |
 | [`docs/`](docs/) | Architecture, workflow, procedures and ADRs, listed in the [docs index](docs/README.md) |
 
 ## Roadmap
@@ -53,7 +60,7 @@ flowchart LR
 | Foundation: ruleset, templates and CI lint | done |
 | Host: Ansible configuration and hardening of the NUC | done |
 | Repo security: dependency updates, workflow hardening and secret protection | done |
-| Cluster: k3s installed by Ansible and managed by Argo CD | planned |
+| Cluster: k3s installed by Ansible and managed by Argo CD | in progress |
 | Platform: HTTPS names, remote access and cluster policies | planned |
 | Observability: metrics, logs and alerts to the phone | planned |
 | Backup and recovery: off-site backups, tested restores and the v2.0.0 release | planned |

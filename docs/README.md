@@ -18,6 +18,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Scanning the host with OpenSCAP](procedures/scanning-the-host-with-openscap.md) | CIS Server Level 1 scan with the HTML report on the desktop |
 | [Running the host playbooks](procedures/running-the-host-playbooks.md) | `site.yml` on the staging VM, then on the NUC, and a second run with `changed=0` |
 | [Installing the pre-commit hook](procedures/installing-the-pre-commit-hook.md) | gitleaks hook that scans each commit for secrets and UUIDs |
+| [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) | kubectl on the desktop with the k3s kubeconfig from the NUC |
 
 ## Decisions
 
@@ -27,3 +28,5 @@ This index lists every page in `docs/`, grouped by page type.
 | [0002](adr/0002-apply-cis-in-stages.md) | Apply CIS in stages |
 | [0003](adr/0003-catch-secrets-with-push-protection-and-gitleaks.md) | Catch secrets with push protection and gitleaks |
 | [0004](adr/0004-use-renovate.md) | Use Renovate |
+| [0005](adr/0005-use-k3s.md) | Use k3s |
+| [0006](adr/0006-use-embedded-etcd.md) | Use embedded etcd |
