@@ -16,7 +16,7 @@ flowchart LR
 
 ## Planning
 
-Each milestone starts with a planning session. It groups the milestone's planned work into issues, one outcome each, and produces the issues for that milestone only.
+Each milestone starts with a planning session. It groups the milestone's planned work into issues, one capability each, and produces the issues for that milestone only.
 
 | Output | Where |
 |---|---|
@@ -25,18 +25,18 @@ Each milestone starts with a planning session. It groups the milestone's planned
 
 ## Issues
 
-Each issue uses the Task form and covers one outcome in a single PR, which may take more than one session. A squash merge turns each issue into a single commit on main, so a PR title that needs "and" between unrelated changes means two issues.
+Each issue uses the Task form and covers a single capability in one PR, which may take more than one session. A squash merge turns each issue into a single commit on main, so a PR title that needs "and" between unrelated changes means two issues.
 
 | Part | Rule |
 |---|---|
-| Size | One outcome and one PR. A small chore joins the issue that touches the same files |
+| Size | A single capability in one PR, plus any small chore on the same files |
 | Split | Only when the PR is too big to review in one sitting |
-| Title | Imperative sentence without a period, e.g. `Add the issue template` |
-| Goal | What is true when the work is done, and why, in 1 or 2 sentences |
-| Done when | At most 5 outcomes you can see, in plain words, without commands or output, e.g. `Password login over SSH is refused on both hosts` |
+| Title | Imperative sentence without a full stop, e.g. `Add the issue template` |
+| Goal | What is true when the work is done, and why, in 1 or 2 sentences in present simple |
+| Done when | At most 5 outcomes you can see, in present simple and plain words, without a full stop, commands or output, e.g. `Password login over SSH is refused on both hosts` |
 | Milestone | Exactly 1 |
 | Label | Exactly 1 area for the main change: `repo`, `ansible`, `k8s`, `ci` or `docs`, plus `bug` when it applies |
-| Duplicates | Closed as a duplicate with a link to the original, never deleted. An issue merged into a bigger one is closed the same way |
+| Duplicates | Closed with a comment as a duplicate or as merged into a bigger issue, never deleted |
 
 ## Branches
 
@@ -53,7 +53,7 @@ Commits follow Conventional Commits, always with a scope. The same rules apply t
 
 - The format is `<type>(<scope>): <description>`.
 - The description uses the imperative with a lowercase start, e.g. `add`, not `added`.
-- The whole title has at most 72 characters and no period at the end.
+- The whole title has at most 72 characters and no full stop at the end.
 - A body comes only when the title misses something important, in at most 3 sentences.
 - A breaking change gets `!` after the scope, and the body says what to change.
 - A commit holds a single logical change with its docs, and files go in by name with `git add <path>`.
@@ -78,7 +78,7 @@ The scope is a single lowercase word for the part of the repo that changes. A co
 |---|---|
 | `README.md` only | `docs(readme)` |
 | Other docs | `docs(<topic>)`, e.g. `docs(workflow)` |
-| `.gitignore`, `.gitattributes`, `LICENSE`, rest of `.github/` | `chore(repo)` |
+| `.gitignore`, `.gitattributes`, `LICENSE`, `SECURITY.md`, rest of `.github/` | `chore(repo)` |
 | `.github/workflows/` | `ci(github)` |
 | `ansible/` | `<type>(ansible)` |
 | `renovate.json5` | `ci(renovate)` |
@@ -113,11 +113,23 @@ The PR body follows the template with two sections: "What changes" and "How it w
 | Part | Rule |
 |---|---|
 | Title | Commit format, at most 66 characters, describes the whole change |
-| What changes | 2 or 3 sentences on what the PR does and why |
-| Issue link | `Closes #<n>`, or `Refs #<n>` when the proof only works on main |
-| How it was checked | One short line per "Done when" item with its result, without terminal output |
+| What changes | 2 or 3 sentences in present simple on what the PR does and why |
+| Issue link | `Closes #<n>` alone on its line, or `Refs #<n>` when an item can only be proved on main or by a later PR |
+| How it was checked | One sentence per "Done when" item, in the same order, with its result and without terminal output |
 | Required check | lint, see [Lint check](#lint-check) |
-| Proof PR | Branch `test/<issue>-<slug>`, closed without merge, linked from the real PR |
+| Proof PR | Branch `test/<issue>-<slug>`, title `test(<scope>): ...`, body `Proof for #<n>, closed without merge.` |
+
+Each line under "How it was checked" takes one of these forms:
+
+| Proof | Line |
+|---|---|
+| A check run on the branch | Past simple with its result, e.g. `A second site.yml run reported changed=0 on each host.` |
+| A proof PR | `Proof PR #<pr> with <what> failed <which step>.` |
+| A file in the PR | `<page or ADR> is in this PR.` |
+| Only main can prove it | `<Outcome>: checked on main after the merge.` |
+| Only a later PR can prove it | `<Outcome>: checked on the first <kind> PR after the merge.` |
+
+Here `<pr>` is the number of the proof PR, and `<kind>` is the kind of PR that proves the item, e.g. Renovate.
 
 ## Lint check
 
@@ -183,16 +195,35 @@ The `protect-main` ruleset allows only squash merges into main, with signed comm
 
 ## Closing
 
-Before the merge, I tick each "Done when" box once I have run its check. `Closes #<n>` closes the issue at the merge. A closing comment comes only when the PR does not say something: a follow-up issue, a changed decision, or an issue closed by hand after `Refs`. It uses this format:
+I tick a "Done when" box only after I have run its check and the PR has its line under "How it was checked".
+
+- With `Closes #<n>`, every box is ticked before the merge, and the merge closes the issue without a comment.
+- With `Refs #<n>`, the boxes proven on the branch are ticked before the merge. The rest are ticked after their proof on main, and then I close the issue by hand.
+- An item that cannot be proven in reasonable time moves to a follow-up issue, and the closing comment says which item moved.
+
+Comments on issues and proof PRs take one of these forms:
+
+| When | Where | Text |
+|---|---|---|
+| A `Refs` issue closed by hand | Issue | `Done in #<pr>.` |
+| Work across 2 PRs | Issue | `Done in #<pr> and #<pr>.` |
+| A follow-up issue, a changed decision or an item moved to a follow-up | Issue | `Done in #<pr>.`, a sentence on what changed, and `Follow-up:` |
+| A change without a PR | Issue | `Done in the repository settings.` |
+| A changed "Done when" on an open issue | Issue | `Changed the <ordinal> "Done when" item to <what>, because <why>.` |
+| A closed proof PR | Proof PR | `<What the check did, with the step and the rule>. This proves the <ordinal> "Done when" item of #<n>.` |
+| A duplicate or merged issue | Issue | `Duplicate of #<m>.` or `Merged into #<m>.` |
+
+Here `<ordinal>` is the item's place in the list, e.g. second, and `<m>` is the issue that stays open. A closing comment with a follow-up has this format:
 
 ```text
-Done in #<pr>.
+Done in #<pr>. The SHA check for Action updates waits for the next Action release.
 
 Follow-up: #<n>, #<n>
 ```
 
-- By default the comment is only `Done in #<pr>.` A second sentence comes only when it must say where or what, e.g. a changed decision.
-- The comment has no backticks.
-- `Follow-up:` lists only issue numbers, and only when there are any.
+- A second sentence after `Done in` comes only when it must say where or what: a changed decision, or which item moved to a follow-up.
+- `Follow-up:` lists only issue numbers, without a full stop, and only when there are any.
+- A comment on an issue has no backticks. A proof PR comment names files and rules in backticks.
+- No comment has headings or lists, and each paragraph is a single line.
 - Anything left over becomes a new issue or goes into an existing one.
 - When the last issue of a milestone closes, the README roadmap gets updated and the milestone closes.
