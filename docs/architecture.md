@@ -63,18 +63,37 @@ These rules are off:
 | 6.2.1.3, 6.2.2.2 to 6.2.2.4 | The System Role `journald` owns the journald config, with compression, persistent storage, a 1,024 MB limit and no forwarding to syslog |
 | 7.1.11 | kubelet keeps the termination log of each pod world-writable and creates it again at each pod start |
 
-## CIS baseline
+## CIS scores
 
-The OpenSCAP scan on 2026-11-29 measured `nuc-rhel` against the CIS Server Level 1 profile from `scap-security-guide` 0.1.82.
+OpenSCAP measured `nuc-rhel` against the CIS Server Level 1 profile from `scap-security-guide` 0.1.82, before and after the first stage.
 
-| Result | Value |
-|---|---|
-| Score | 77.05% |
-| Rules passed | 176 |
-| Rules failed | 116 |
-| Rules not applicable | 32 |
+| Result | Baseline, 29 November 2026 | Stage 1, 2 December 2026 |
+|---|---|---|
+| Score | 77.05% | 92.99% |
+| Rules passed | 176 | 264 |
+| Rules failed | 116 | 29 |
+| Rules not applicable | 32 | 31 |
 
-The score uses the default XCCDF model, so it is not the share of passed rules. The failed rules are fixed in stages, see [ADR 0002](adr/0002-apply-cis-in-stages.md). [Scanning the host with OpenSCAP](procedures/scanning-the-host-with-openscap.md) shows how to run the scan.
+The score uses the default XCCDF model, so it is not the share of passed rules. [Scanning the host with OpenSCAP](procedures/scanning-the-host-with-openscap.md) shows how to run the scan.
+
+These rules still fail after stage 1:
+
+| CIS rule | OpenSCAP rules | Reason |
+|---|---|---|
+| 1.1.2.1.1 | `partition_for_tmp` | `/tmp` sits on the root file system, and the role only reports it |
+| 1.4.1 | `grub2_password` | The role sets a boot loader password only when asked, and stage 1 does not ask |
+| 3.3.1.2, 3.3.1.3 | `sysctl_net_ipv4_conf_all_forwarding`, `sysctl_net_ipv4_conf_default_forwarding` | Rules off, see [CIS hardening](#cis-hardening) |
+| 5.1.14 | `sshd_set_loglevel_verbose` | The benchmark allows `INFO` or `VERBOSE`, and the role sets `INFO`, while the scan wants `VERBOSE` |
+| 5.3.1.1, 5.3.1.2, 5.3.2.1.1, 5.3.2.1.2, 5.3.2.3.1, 5.3.2.3.3, 5.3.2.4.1 | 9 PAM rules: faillock, pwhistory, `no_empty_passwords` and the authselect modules | The role changes PAM only with `rhel10cis_disruption_high`, which stays off in stage 1 |
+| 5.4.1.1 | `accounts_password_set_max_life_existing` | The role changes existing accounts only with `rhel10cis_disruption_high`, and only new accounts get the 365-day limit |
+| 5.4.2.4 | `ensure_root_password_configured` | root is locked, which the benchmark accepts, but the scan wants a root password |
+| 6.2.2.1.3 | `service_systemd-journal-upload_enabled` | No log server exists to receive the journal |
+| 6.2.3.4 | `rsyslog_filecreatemode` | Logs go through journald, so the role skips the rsyslog rules |
+| 7.1.11 | `dir_perms_world_writable_sticky_bits`, `file_permissions_unauthorized_world_writable` | Rule off, see [CIS hardening](#cis-hardening) |
+| 7.2.9 | `file_permission_user_init_files` | The role changes files in home folders only with `rhel10cis_disruption_high` |
+| 5.1.7, 5.4.1.6, 5.4.3.2, 5.4.3.3, 7.1.12 | `sshd_set_keepalive`, `accounts_password_last_change_is_in_past`, `accounts_tmout`, 3 umask rules, `no_files_or_dirs_ungroupowned`, `no_files_or_dirs_unowned_by_user` | The role applies these rules, but the scan still fails them. The next stage finds the cause |
+
+kube-bench v0.17.0 measured both hosts against the benchmark `k3s-cis-1.11` on 2 December 2026, with 82 checks passed and none failed. The 36 warnings are manual checks that kube-bench cannot score, such as RBAC and NetworkPolicy reviews. [Scanning k3s with kube-bench](procedures/scanning-k3s-with-kube-bench.md) shows how to run the scan.
 
 ## k3s
 
