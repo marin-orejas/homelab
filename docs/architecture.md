@@ -6,6 +6,7 @@ This page shows the parts of the lab and how they connect. It covers the host la
 flowchart LR
     subgraph desktop["Fedora desktop"]
         ansible["Ansible"]
+        kubectl["kubectl"]
         subgraph staging["staging-rhel: KVM VM, RHEL 10"]
             k3s_staging["k3s"]
         end
@@ -15,6 +16,7 @@ flowchart LR
     end
     ansible -- SSH --> staging
     ansible -- SSH --> nuc
+    kubectl -- HTTPS --> k3s_nuc
 ```
 
 ## Hosts
@@ -67,6 +69,7 @@ Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcin
 - A new pinned version reruns the installer, which replaces the binary but does not restart k3s. The role labels the new binary first and restarts k3s after it.
 - `nuc-rhel` pins its node IP to `192.168.1.10`, because a plugged cable changes the default route. `staging-rhel` uses its DHCP address.
 - firewalld opens only the API port to the LAN. The pod and service ranges sit in the `trusted` zone, or firewalld drops the traffic between pods and to the cluster DNS.
+- kubectl on the desktop reaches only `nuc-rhel`, as [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) shows. On `staging-rhel`, `k3s kubectl` runs on the VM itself.
 - k3s runs on IPv4 only, because the home network gives no global IPv6 address.
 
 ## k3s hardening
