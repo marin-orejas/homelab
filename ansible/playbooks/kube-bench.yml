@@ -1,0 +1,60 @@
+---
+- name: Scan k3s against the k3s CIS benchmark
+  hosts: all
+  become: true
+  vars:
+    kube_bench_version: "0.17.0"
+    kube_bench_sha256: 6cdba6e4a191beca209270b4ff8d4f49405a865532b648f29c3b97ab110567ff
+    kube_bench_release: "https://github.com/aquasecurity/kube-bench/releases/download/v{{ kube_bench_version }}"
+    kube_bench_benchmark: k3s-cis-1.11
+    kube_bench_report: "{{ inventory_hostname }}-{{ kube_bench_benchmark }}-{{ ansible_facts.date_time.date }}.json"
+    kube_bench_report_dir: "{{ lookup('ansible.builtin.env', 'HOME') }}/kube-bench-reports"
+  tasks:
+    - name: Create a temporary directory for kube-bench
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: -kube-bench
+      register: kube_bench_tmp
+
+    - name: Scan k3s and copy the report to the desktop
+      block:
+        - name: Download kube-bench
+          ansible.builtin.get_url:
+            url: "{{ kube_bench_release }}/kube-bench_{{ kube_bench_version }}_linux_amd64.tar.gz"
+            dest: "{{ kube_bench_tmp.path }}/kube-bench.tar.gz"
+            checksum: "sha256:{{ kube_bench_sha256 }}"
+            mode: "0600"
+
+        - name: Unpack kube-bench
+          ansible.builtin.unarchive:
+            src: "{{ kube_bench_tmp.path }}/kube-bench.tar.gz"
+            dest: "{{ kube_bench_tmp.path }}"
+            remote_src: true
+
+        - name: Scan k3s with the k3s CIS benchmark
+          ansible.builtin.command:
+            argv:
+              - "{{ kube_bench_tmp.path }}/kube-bench"
+              - run
+              - --benchmark
+              - "{{ kube_bench_benchmark }}"
+              - --config-dir
+              - "{{ kube_bench_tmp.path }}/cfg"
+              - --json
+              - --outputfile
+              - "{{ kube_bench_tmp.path }}/report.json"
+          environment:
+            PATH: /usr/local/bin:/usr/bin:/usr/sbin
+            KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+          changed_when: false
+
+        - name: Copy the report to the desktop
+          ansible.builtin.fetch:
+            src: "{{ kube_bench_tmp.path }}/report.json"
+            dest: "{{ kube_bench_report_dir }}/{{ kube_bench_report }}"
+            flat: true
+      always:
+        - name: Remove the temporary directory
+          ansible.builtin.file:
+            path: "{{ kube_bench_tmp.path }}"
+            state: absent

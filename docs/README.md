@@ -19,6 +19,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Running the host playbooks](procedures/running-the-host-playbooks.md) | `site.yml` on the staging VM, then on the NUC, and a second run with `changed=0` |
 | [Installing the pre-commit hook](procedures/installing-the-pre-commit-hook.md) | gitleaks hook that scans each commit for secrets and UUIDs |
 | [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) | kubectl on the desktop with the k3s kubeconfig from the NUC |
+| [Scanning k3s with kube-bench](procedures/scanning-k3s-with-kube-bench.md) | k3s CIS 1.11 scan with the JSON report on the desktop |
 
 ## Decisions
 
