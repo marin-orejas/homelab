@@ -12,6 +12,7 @@
         sshd_config:
           PasswordAuthentication: false
           KbdInteractiveAuthentication: false
+          PermitRootLogin: false
     - role: fedora.linux_system_roles.firewall
       vars:
         firewall:
@@ -23,11 +24,9 @@
       vars:
         selinux_state: enforcing
         selinux_policy: targeted
-    - role: fedora.linux_system_roles.crypto_policies
-      vars:
-        crypto_policies_policy: DEFAULT
     - role: fedora.linux_system_roles.timesync
       vars:
+        timesync_chrony_sysconfig_options: "-F 2 -u chrony"
         timesync_ntp_servers:
           - hostname: 2.rhel.pool.ntp.org
             pool: true

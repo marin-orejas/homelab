@@ -27,10 +27,10 @@ This page applies `site.yml` to the staging VM first and then to the NUC. A seco
    pip install -r requirements-dev.txt
    ```
 
-4. Install the collections, each pinned to an exact version:
+4. Install the CIS role and the collections, each pinned to an exact version:
 
    ```bash
-   ansible-galaxy collection install -r ansible/requirements.yml
+   ansible-galaxy install -r ansible/requirements.yml
    ```
 
 5. Go to the `ansible/` folder, where Ansible reads `ansible.cfg` with the production inventory as default:
