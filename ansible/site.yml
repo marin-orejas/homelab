@@ -2,5 +2,8 @@
 - name: Configure the host
   ansible.builtin.import_playbook: playbooks/host.yml
 
+- name: Harden the host with CIS
+  ansible.builtin.import_playbook: playbooks/cis.yml
+
 - name: Install k3s
   ansible.builtin.import_playbook: playbooks/k3s.yml

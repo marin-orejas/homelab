@@ -1,0 +1,23 @@
+---
+- name: Harden the host with CIS Server Level 1
+  hosts: all
+  become: true
+  vars:
+    create_benchmark_facts: false
+  roles:
+    - role: rhel10cis
+      vars:
+        rhel10cis_rule_3_1_2: false
+        rhel10cis_rule_3_3_1_1: false
+        rhel10cis_rule_3_3_1_2: false
+        rhel10cis_rule_3_3_1_3: false
+        rhel10cis_rule_2_3_2: false
+        rhel10cis_rule_2_3_3: false
+        rhel10cis_rule_6_2_1_3: false
+        rhel10cis_rule_6_2_2_2: false
+        rhel10cis_rule_6_2_2_3: false
+        rhel10cis_rule_6_2_2_4: false
+        rhel10cis_rule_7_1_11: false
+        rhel10cis_auditd_max_log_file_action: rotate
+        rhel10cis_authselect_custom_profile_name: cis
+        rhel10cis_authselect_default_profile_to_copy: local --symlink-meta
