@@ -1,0 +1,16 @@
+---
+- name: Install k3s
+  hosts: all
+  become: true
+  roles:
+    - role: fedora.linux_system_roles.firewall
+      vars:
+        firewall:
+          - port: 6443/tcp
+            state: enabled
+          - zone: trusted
+            source:
+              - 10.42.0.0/16
+              - 10.43.0.0/16
+            state: enabled
+    - role: k3s

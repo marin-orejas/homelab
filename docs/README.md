@@ -27,3 +27,5 @@ This index lists every page in `docs/`, grouped by page type.
 | [0002](adr/0002-apply-cis-in-stages.md) | Apply CIS in stages |
 | [0003](adr/0003-catch-secrets-with-push-protection-and-gitleaks.md) | Catch secrets with push protection and gitleaks |
 | [0004](adr/0004-use-renovate.md) | Use Renovate |
+| [0005](adr/0005-use-k3s.md) | Use k3s |
+| [0006](adr/0006-use-embedded-etcd.md) | Use embedded etcd |

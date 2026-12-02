@@ -1,0 +1,6 @@
+---
+{% if k3s_node_ip is defined %}
+node-ip: {{ k3s_node_ip }}
+{% endif %}
+cluster-init: true
+selinux: true
