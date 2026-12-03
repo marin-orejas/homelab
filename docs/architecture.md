@@ -59,6 +59,10 @@ The role `ansible-lockdown/RHEL10-CIS` applies the Level 1 Server rules of the C
 - sshd logs at `VERBOSE`, so each login records the fingerprint of the key it used.
 - After 5 wrong sudo passwords, faillock locks the account for 15 min, and Ansible runs fail until then. SSH with the key still works.
 - Each password expires after 365 days, and the next SSH login then asks for a new one.
+- The admin account on `nuc-rhel` had no password change date, so its password never expired. `cis.yml` sets the date when it is missing.
+- sshd ends a session after a single missed keepalive, because the scan accepts only `ClientAliveCountMax 1`.
+- The umask is `027`, not the role default `0027`, because the scan reads only the first 3 digits.
+- RHEL sets umask `022` in `/etc/bashrc` for shells that start with umask 0. The scan fails that line, so `cis.yml` changes it to `027`.
 
 These rules are off:
 
@@ -67,6 +71,7 @@ These rules are off:
 | 2.3.2, 2.3.3 | The System Role `timesync` owns the chrony files and runs chronyd as the `chrony` user |
 | 3.1.2 | The rule switches off the Wi-Fi, the only network link of `nuc-rhel` |
 | 3.3.1.1 to 3.3.1.3 | k3s routes pod traffic through the host, so IPv4 forwarding stays on |
+| 5.4.3.2 | The scan accepts the shell timeout only as `typeset -xr` or `declare -xr`, so `cis.yml` writes it in that form |
 | 6.2.1.3, 6.2.2.2 to 6.2.2.4 | The System Role `journald` owns the journald config, with compression, persistent storage, a 1,024 MB limit and no forwarding to syslog |
 | 7.1.11 | kubelet keeps the termination log of each pod world-writable and creates it again at each pod start |
 

@@ -4,6 +4,7 @@
   become: true
   vars:
     create_benchmark_facts: false
+    cis_admin_user: "{{ ansible_facts['env']['SUDO_USER'] }}"
   roles:
     - role: rhel10cis
       vars:
@@ -14,6 +15,7 @@
         rhel10cis_rule_3_3_1_3: false
         rhel10cis_rule_2_3_2: false
         rhel10cis_rule_2_3_3: false
+        rhel10cis_rule_5_4_3_2: false
         rhel10cis_rule_6_2_1_3: false
         rhel10cis_rule_6_2_2_2: false
         rhel10cis_rule_6_2_2_3: false
@@ -24,3 +26,34 @@
         rhel10cis_authselect_default_profile_to_copy: local --symlink-meta
         rhel10cis_force_user_maxdays: true
         rhel10cis_ssh_loglevel: VERBOSE
+        rhel10cis_sshd_clientalivecountmax: 1
+        rhel10cis_bash_umask: '027'
+  tasks:
+    - name: Set the shell timeout in the form the scan reads
+      ansible.builtin.copy:
+        dest: /etc/profile.d/tmout.sh
+        content: "typeset -xr TMOUT=900\n"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Set the umask of non-login shells to 027
+      ansible.builtin.replace:
+        path: /etc/bashrc
+        regexp: '(umask) 022$'
+        replace: '\1 027'
+
+    - name: Read the password dates of the admin account
+      ansible.builtin.getent:
+        database: shadow
+        key: "{{ cis_admin_user }}"
+
+    - name: Set a password change date on the admin account
+      when: ansible_facts['getent_shadow'][cis_admin_user][1] == ''
+      ansible.builtin.command:
+        argv:
+          - chage
+          - --lastday
+          - "{{ ansible_facts['date_time']['date'] }}"
+          - "{{ cis_admin_user }}"
+      changed_when: true
