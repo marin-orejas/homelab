@@ -1,0 +1,5 @@
+---
+creation_rules:
+  - path_regex: kubernetes/.*\.sops\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age12rlgprp5fe7xm4kxtpzxz6p67ml4spqqq88343fcj0e2z69aks8q06hfq5

@@ -33,3 +33,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0005](adr/0005-use-k3s.md) | Use k3s |
 | [0006](adr/0006-use-embedded-etcd.md) | Use embedded etcd |
 | [0007](adr/0007-use-argo-cd-with-applicationsets.md) | Use Argo CD with ApplicationSets |
+| [0008](adr/0008-use-sops-with-age.md) | Use SOPS with age |
