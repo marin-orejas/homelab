@@ -49,4 +49,5 @@ jobs:
       - run: ansible-galaxy install -r ansible/requirements.yml
       - run: ansible-lint
       - run: .github/scripts/check-manifests.sh
+      - run: python .github/scripts/check-sops-secrets.py
     timeout-minutes: 10

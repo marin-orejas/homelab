@@ -145,6 +145,7 @@ The job runs these tools in order and stops at the first one that fails:
 | zizmor | Workflow security: template injection, permissions, credentials and pinning |
 | ansible-lint | Ansible playbooks and roles |
 | kubeconform | The manifests in `kubernetes/`, after kustomize builds them, against the Kubernetes and CRD schemas |
+| `check-sops-secrets.py` | Each Secret in `kubernetes/` has SOPS metadata and only encrypted values |
 
 - yamllint, zizmor and ansible-lint are pinned in `requirements-dev.txt`, so local runs use the same versions.
 - actionlint runs from the official image `rhysd/actionlint`, pinned by tag and digest in `lint.yml`. The image includes ShellCheck, so local runs check the same shell scripts.
