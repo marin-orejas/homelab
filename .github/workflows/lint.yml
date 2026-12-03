@@ -48,4 +48,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - run: ansible-galaxy install -r ansible/requirements.yml
       - run: ansible-lint
+      - run: .github/scripts/check-manifests.sh
     timeout-minutes: 10

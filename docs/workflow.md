@@ -144,11 +144,14 @@ The job runs these tools in order and stops at the first one that fails:
 | actionlint | Workflow syntax, expressions and the shell scripts in `run:` steps |
 | zizmor | Workflow security: template injection, permissions, credentials and pinning |
 | ansible-lint | Ansible playbooks and roles |
+| kubeconform | The manifests in `kubernetes/`, after kustomize builds them, against the Kubernetes and CRD schemas |
 
 - yamllint, zizmor and ansible-lint are pinned in `requirements-dev.txt`, so local runs use the same versions.
 - actionlint runs from the official image `rhysd/actionlint`, pinned by tag and digest in `lint.yml`. The image includes ShellCheck, so local runs check the same shell scripts.
 - gitleaks runs from the official image `gitleaks/gitleaks`, pinned by tag and digest in `lint.yml`, with the rules in `.gitleaks.toml`. The pre-commit hook uses the same version, see [Installing the pre-commit hook](procedures/installing-the-pre-commit-hook.md).
 - gitleaks exits with 0 when git cannot read the history, so the gitleaks step also fails when it scans no commits.
+- kustomize and kubeconform run from their official images, pinned by tag and digest in `.github/scripts/check-manifests.sh`. The Kubernetes version of the schemas matches the k3s version.
+- CI has no age key, so a stub replaces KSOPS and kustomize builds each app without its SOPS Secrets.
 - zizmor gets the workflow token, so it also checks through the GitHub API that each pinned commit comes from the action's own repository.
 - Actions are pinned to a full commit SHA with a `# vX.Y.Z` comment.
 
