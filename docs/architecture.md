@@ -136,5 +136,5 @@ Argo CD syncs every object in the cluster from `kubernetes/` on main and manages
 - Argo CD does not prune its own objects, so a chart upgrade never deletes a part it needs to sync. A part that a new chart drops shows as `OutOfSync` and is deleted by hand.
 - The `infrastructure` project may create cluster-wide objects such as CRDs. The `apps` project may create only namespaced objects and its own namespace.
 - The UI has no Service outside the cluster and no SSO, so `kubectl port-forward` is the only way in.
-- `podinfo` in `kubernetes/infrastructure/` is a test service that proves the generator and self-heal.
+- `podinfo` in `kubernetes/infrastructure/` is a test service that proves the generator, self-heal and SOPS decryption.
 - The repo server decrypts SOPS files with KSOPS when it builds a folder with kustomize, see [ADR 0008](adr/0008-use-sops-with-age.md). It reads the age key from the Secret `sops-age`, the only Secret created by hand at the bootstrap.
