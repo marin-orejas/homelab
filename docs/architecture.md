@@ -1,9 +1,10 @@
 # Architecture
 
-This page shows the parts of the lab and how they connect. It covers the host layer and the k3s layer, which Ansible configures from the desktop.
+This page shows the parts of the lab and how they connect. Ansible configures the host and k3s from the desktop, and Argo CD syncs everything inside the cluster from main.
 
 ```mermaid
 flowchart LR
+    main["GitHub: main"]
     subgraph desktop["Fedora desktop"]
         ansible["Ansible"]
         kubectl["kubectl"]
@@ -13,10 +14,13 @@ flowchart LR
     end
     subgraph nuc["nuc-rhel: NUC, RHEL 10"]
         k3s_nuc["k3s"]
+        argocd["Argo CD"]
     end
     ansible -- SSH --> staging
     ansible -- SSH --> nuc
     kubectl -- HTTPS --> k3s_nuc
+    main -- "kubernetes/" --> argocd
+    argocd -- sync --> k3s_nuc
 ```
 
 ## Hosts
@@ -119,3 +123,17 @@ The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardenin
 - Secrets are encrypted with AES-CBC in etcd and its snapshots. The key sits on the node, so the encryption protects the snapshots, not a node where someone has root.
 - EventRateLimit caps Events per namespace and per user, with the example limits from the Kubernetes docs.
 - The admission and audit configs sit in `/etc/rancher/k3s/` next to `config.yaml`, not in `/var/lib/rancher/k3s/server/` as in the guide. `/etc` holds the config, and `/var/lib` holds the k3s state.
+
+## Argo CD
+
+Argo CD syncs every object in the cluster from `kubernetes/` on main and manages itself, see [ADR 0007](adr/0007-use-argo-cd-with-applicationsets.md). Its single install by hand is in [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md).
+
+- Argo CD runs only on `nuc-rhel`, so every app runs once. `staging-rhel` tests only the host roles.
+- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, the AppProjects and the ApplicationSets.
+- Each folder under `kubernetes/infrastructure/` and `kubernetes/apps/` becomes an Application with the folder's name, in a namespace of the same name.
+- Self-heal undoes a change by hand. A folder removed from main takes its Application and its objects with it.
+- The root app and Argo CD itself keep their objects when their Application goes, so a wrong change in `kubernetes/bootstrap/` cannot delete Argo CD.
+- Argo CD does not prune its own objects, so a chart upgrade never deletes a part it needs to sync. A part that a new chart drops shows as `OutOfSync` and is deleted by hand.
+- The `infrastructure` project may create cluster-wide objects such as CRDs. The `apps` project may create only namespaced objects and its own namespace.
+- The UI has no Service outside the cluster and no SSO, so `kubectl port-forward` is the only way in.
+- `podinfo` in `kubernetes/infrastructure/` is a test service that proves the generator and self-heal.
