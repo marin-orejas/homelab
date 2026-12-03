@@ -21,11 +21,14 @@ flowchart LR
     end
     subgraph nuc["nuc-rhel: NUC, RHEL 10"]
         k3s_nuc["k3s"]
+        argocd["Argo CD"]
     end
     desktop -- PR --> pr
     ansible -- SSH --> staging
     ansible -- SSH --> nuc
     kubectl -- HTTPS --> k3s_nuc
+    main -- "kubernetes/" --> argocd
+    argocd -- sync --> k3s_nuc
 ```
 
 ## Highlights
@@ -52,6 +55,7 @@ flowchart LR
 | [`.github/`](.github/) | Lint workflow, issue and PR templates |
 | [`ansible/`](ansible/) | Host configuration and the k3s install, with inventories for the NUC and the staging VM |
 | [`docs/`](docs/) | Architecture, workflow, procedures and ADRs, listed in the [docs index](docs/README.md) |
+| [`kubernetes/`](kubernetes/) | Argo CD bootstrap, and a folder per Application that Argo CD syncs |
 
 ## Roadmap
 
