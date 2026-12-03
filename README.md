@@ -46,6 +46,7 @@ flowchart LR
 | Host | RHEL 10, Ansible |
 | Cluster | k3s |
 | Delivery | Argo CD |
+| Secrets | SOPS, age, KSOPS |
 | CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint, Renovate |
 
 ## Project structure
