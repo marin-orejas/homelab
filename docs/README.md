@@ -21,6 +21,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) | kubectl on the desktop with the k3s kubeconfig from the NUC |
 | [Scanning k3s with kube-bench](procedures/scanning-k3s-with-kube-bench.md) | k3s CIS 1.11 scan with the JSON report on the desktop |
 | [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md) | Argo CD installed once with Helm, then managing itself from main |
+| [Encrypting a secret with SOPS](procedures/encrypting-a-secret-with-sops.md) | Secret encrypted with age on the desktop, decrypted by KSOPS in Argo CD |
 
 ## Decisions
 
