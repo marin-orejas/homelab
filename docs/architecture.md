@@ -51,11 +51,14 @@ dnf-automatic installs security updates every night and reboots the host only wh
 
 ## CIS hardening
 
-The role `ansible-lockdown/RHEL10-CIS` applies the first stage from [ADR 0002](adr/0002-apply-cis-in-stages.md). It covers the Level 1 Server rules of the CIS RHEL 10 benchmark v1.0.1, except the rules the role marks as highly disruptive.
+The role `ansible-lockdown/RHEL10-CIS` applies the Level 1 Server rules of the CIS RHEL 10 benchmark v1.0.1 in the stages from [ADR 0002](adr/0002-apply-cis-in-stages.md). The second stage adds the rules that the role marks as highly disruptive, which change PAM, existing accounts and home folders.
 
 - The role selects Level 2 rules only by tag, so `ansible.cfg` skips the tag `level2-server`. A `--skip-tags` option on the command line replaces that list, and the run then applies Level 2 too.
 - The CIS role sets the crypto policy, because only it creates the CIS policy modules. The System Role `crypto_policies` is not used.
 - auditd rotates its logs, against rule 6.3.2.2. With every log kept, a full disk halts the only node.
+- sshd logs at `VERBOSE`, so each login records the fingerprint of the key it used.
+- After 5 wrong sudo passwords, faillock locks the account for 15 min, and Ansible runs fail until then. SSH with the key still works.
+- Each password expires after 365 days, and the next SSH login then asks for a new one.
 
 These rules are off:
 
