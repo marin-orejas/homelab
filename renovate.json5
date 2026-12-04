@@ -8,15 +8,58 @@
   ],
   semanticCommits: "enabled",
   minimumReleaseAge: "7 days",
+  argocd: {
+    managerFilePatterns: ["/^kubernetes/.+\\.yaml$/"],
+  },
+  kubernetes: {
+    managerFilePatterns: ["/^kubernetes/.+\\.yaml$/"],
+  },
   customManagers: [
     {
-      // gitleaks runs from a docker run line, which no built-in manager reads.
       customType: "regex",
       managerFilePatterns: ["/^\\.github/workflows/lint\\.yml$/"],
       matchStrings: [
         "(?<depName>ghcr\\.io/gitleaks/gitleaks):(?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
       ],
       datasourceTemplate: "docker",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: [
+        "/^ansible/roles/k3s/defaults/main\\.yml$/",
+        "/^\\.github/scripts/check-manifests\\.sh$/",
+      ],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[a-z0-9_]+[:=] ?(?<currentValue>\\S+)",
+      ],
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: [
+        "/^\\.github/scripts/check-manifests\\.sh$/",
+        "/^\\.github/workflows/argocd-diff\\.yml$/",
+      ],
+      matchStrings: [
+        "(?<depName>[a-z0-9.-]+\\.[a-z]+/[a-z0-9._/-]+):(?<currentValue>v?[0-9][a-z0-9.-]*)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/workflows/argocd-diff\\.yml$/"],
+      matchStrings: ["ARGOCD_CHART_VERSION=(?<currentValue>\\S+)"],
+      depNameTemplate: "argo-cd",
+      datasourceTemplate: "helm",
+      registryUrlTemplate: "https://argoproj.github.io/argo-helm",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/scripts/check-manifests\\.sh$/"],
+      matchStrings: ["datreeio/CRDs-catalog/(?<currentDigest>[a-f0-9]{40})/"],
+      depNameTemplate: "datreeio/CRDs-catalog",
+      packageNameTemplate: "https://github.com/datreeio/CRDs-catalog",
+      currentValueTemplate: "main",
+      datasourceTemplate: "git-refs",
     },
   ],
   packageRules: [
@@ -39,11 +82,58 @@
       semanticCommitScope: "ansible",
     },
     {
-      // ADR 0003: the image in lint.yml and the hook move to a new version together.
-      matchManagers: ["custom.regex", "pre-commit"],
+      matchDepNames: ["ghcr.io/gitleaks/gitleaks", "gitleaks/gitleaks"],
       groupName: "gitleaks",
       semanticCommitType: "ci",
       semanticCommitScope: "github",
+    },
+    {
+      matchDatasources: ["docker"],
+      commitMessageTopic: "{{{replace '^.*/' '' depName}}}",
+    },
+    {
+      matchFileNames: ["kubernetes/**"],
+      groupName: "cluster images",
+      semanticCommitType: "build",
+      semanticCommitScope: "k8s",
+    },
+    {
+      matchFileNames: [".github/scripts/**", ".github/argocd-diff-preview/**", ".github/workflows/argocd-diff.yml"],
+      matchManagers: ["custom.regex", "helm-values"],
+      groupName: "manifest checks",
+      semanticCommitType: "ci",
+      semanticCommitScope: "github",
+    },
+    {
+      matchDepNames: ["datreeio/CRDs-catalog"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
+      matchDepNames: ["argo-cd"],
+      groupName: "argo-cd",
+      semanticCommitType: "build",
+      semanticCommitScope: "k8s",
+    },
+    {
+      matchDepNames: ["k3s-io/k3s", "k3s-io/k3s-selinux"],
+      semanticCommitType: "build",
+      semanticCommitScope: "ansible",
+    },
+    {
+      matchDepNames: ["k3s-io/k3s"],
+      groupName: "k3s",
+      separateMultipleMinor: true,
+    },
+    {
+      matchDepNames: ["k3s-io/k3s"],
+      matchFileNames: [".github/scripts/check-manifests.sh"],
+      versioning: "semver",
+      extractVersion: "^v(?<version>\\d+\\.\\d+\\.\\d+)\\+k3s\\d+$",
+    },
+    {
+      matchDepNames: ["k3s-io/k3s-selinux"],
+      commitMessageTopic: "k3s-selinux",
+      versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.testing\\.(?<patch>\\d+)$",
     },
   ],
 }
