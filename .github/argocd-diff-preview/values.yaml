@@ -1,0 +1,27 @@
+---
+configs:
+  cm:
+    kustomize.buildOptions: "--enable-alpha-plugins --enable-exec"
+repoServer:
+  volumes:
+    - name: custom-tools
+      emptyDir: {}
+  volumeMounts:
+    - name: custom-tools
+      mountPath: /usr/local/bin/ksops
+      subPath: ksops
+  initContainers:
+    - name: ksops-stub
+      image: docker.io/library/alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+      command: [/bin/sh, -c]
+      args:
+        - |
+          cat > /custom-tools/ksops << 'EOF'
+          #!/bin/sh
+          cat >/dev/null
+          printf 'apiVersion: config.kubernetes.io/v1\nkind: ResourceList\nitems: []\n'
+          EOF
+          chmod 755 /custom-tools/ksops
+      volumeMounts:
+        - name: custom-tools
+          mountPath: /custom-tools
