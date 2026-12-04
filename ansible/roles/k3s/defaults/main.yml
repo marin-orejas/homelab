@@ -1,5 +1,8 @@
 ---
-k3s_selinux_rpm_url: https://github.com/k3s-io/k3s-selinux/releases/download/v1.7.testing.5/k3s-selinux-1.7-5.el10.noarch.rpm
+k3s_selinux_version: v1.7.testing.5
+k3s_selinux_rpm_version: "{{ k3s_selinux_version[1:] | replace('.testing.', '-') }}"
+k3s_selinux_release_url: "https://github.com/k3s-io/k3s-selinux/releases/download/{{ k3s_selinux_version }}"
+k3s_selinux_rpm_url: "{{ k3s_selinux_release_url }}/k3s-selinux-{{ k3s_selinux_rpm_version }}.el10.noarch.rpm"
 k3s_selinux_key_url: https://rpm-testing.rancher.io/public.key
 k3s_selinux_key_fingerprint: 75E0BA1CD351351DFCEFCA96BE7AD0BAC850F11B
 k3s_version: v1.37.2+k3s1
