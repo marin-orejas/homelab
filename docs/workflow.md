@@ -120,6 +120,8 @@ Renovate opens a weekly pull request per group, only for releases at least 7 day
 
 - The Dependency Dashboard issue lists every tracked dependency and its pending updates.
 - A Dependabot alert gets its own pull request outside the schedule.
+- k3s gets a pull request per minor version, because Kubernetes upgrades one minor version at a time.
+- A k3s or `k3s-selinux` update reaches the hosts only when `site.yml` runs, as in [Running the host playbooks](procedures/running-the-host-playbooks.md).
 - I read the release notes before the merge.
 
 ## Merging

@@ -10,13 +10,22 @@
   minimumReleaseAge: "7 days",
   customManagers: [
     {
-      // gitleaks runs from a docker run line, which no built-in manager reads.
       customType: "regex",
       managerFilePatterns: ["/^\\.github/workflows/lint\\.yml$/"],
       matchStrings: [
         "(?<depName>ghcr\\.io/gitleaks/gitleaks):(?<currentValue>v[0-9.]+)@(?<currentDigest>sha256:[a-f0-9]{64})",
       ],
       datasourceTemplate: "docker",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: [
+        "/^ansible/roles/k3s/defaults/main\\.yml$/",
+        "/^\\.github/scripts/check-manifests\\.sh$/",
+      ],
+      matchStrings: [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[a-z0-9_]+[:=] ?(?<currentValue>\\S+)",
+      ],
     },
   ],
   packageRules: [
@@ -39,11 +48,31 @@
       semanticCommitScope: "ansible",
     },
     {
-      // ADR 0003: the image in lint.yml and the hook move to a new version together.
-      matchManagers: ["custom.regex", "pre-commit"],
+      matchDepNames: ["ghcr.io/gitleaks/gitleaks", "gitleaks/gitleaks"],
       groupName: "gitleaks",
       semanticCommitType: "ci",
       semanticCommitScope: "github",
+    },
+    {
+      matchDepNames: ["k3s-io/k3s", "k3s-io/k3s-selinux"],
+      semanticCommitType: "build",
+      semanticCommitScope: "ansible",
+    },
+    {
+      matchDepNames: ["k3s-io/k3s"],
+      groupName: "k3s",
+      separateMultipleMinor: true,
+    },
+    {
+      matchDepNames: ["k3s-io/k3s"],
+      matchFileNames: [".github/scripts/check-manifests.sh"],
+      versioning: "semver",
+      extractVersion: "^v(?<version>\\d+\\.\\d+\\.\\d+)\\+k3s\\d+$",
+    },
+    {
+      matchDepNames: ["k3s-io/k3s-selinux"],
+      commitMessageTopic: "k3s-selinux",
+      versioning: "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.testing\\.(?<patch>\\d+)$",
     },
   ],
 }
