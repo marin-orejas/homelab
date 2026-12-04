@@ -65,7 +65,7 @@ flowchart LR
 | Foundation: ruleset, templates and CI lint | done |
 | Host: Ansible configuration and hardening of the NUC | done |
 | Repo security: dependency updates, workflow hardening and secret protection | done |
-| Cluster: k3s installed by Ansible and managed by Argo CD | in progress |
+| Cluster: k3s installed by Ansible and managed by Argo CD | done |
 | Platform: HTTPS names, remote access and cluster policies | planned |
 | Observability: metrics, logs and alerts to the phone | planned |
 | Backup and recovery: off-site backups, tested restores and the v2.0.0 release | planned |

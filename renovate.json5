@@ -8,6 +8,12 @@
   ],
   semanticCommits: "enabled",
   minimumReleaseAge: "7 days",
+  argocd: {
+    managerFilePatterns: ["/^kubernetes/.+\\.yaml$/"],
+  },
+  kubernetes: {
+    managerFilePatterns: ["/^kubernetes/.+\\.yaml$/"],
+  },
   customManagers: [
     {
       customType: "regex",
@@ -26,6 +32,34 @@
       matchStrings: [
         "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n[a-z0-9_]+[:=] ?(?<currentValue>\\S+)",
       ],
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: [
+        "/^\\.github/scripts/check-manifests\\.sh$/",
+        "/^\\.github/workflows/argocd-diff\\.yml$/",
+      ],
+      matchStrings: [
+        "(?<depName>[a-z0-9.-]+\\.[a-z]+/[a-z0-9._/-]+):(?<currentValue>v?[0-9][a-z0-9.-]*)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/workflows/argocd-diff\\.yml$/"],
+      matchStrings: ["ARGOCD_CHART_VERSION=(?<currentValue>\\S+)"],
+      depNameTemplate: "argo-cd",
+      datasourceTemplate: "helm",
+      registryUrlTemplate: "https://argoproj.github.io/argo-helm",
+    },
+    {
+      customType: "regex",
+      managerFilePatterns: ["/^\\.github/scripts/check-manifests\\.sh$/"],
+      matchStrings: ["datreeio/CRDs-catalog/(?<currentDigest>[a-f0-9]{40})/"],
+      depNameTemplate: "datreeio/CRDs-catalog",
+      packageNameTemplate: "https://github.com/datreeio/CRDs-catalog",
+      currentValueTemplate: "main",
+      datasourceTemplate: "git-refs",
     },
   ],
   packageRules: [
@@ -52,6 +86,33 @@
       groupName: "gitleaks",
       semanticCommitType: "ci",
       semanticCommitScope: "github",
+    },
+    {
+      matchDatasources: ["docker"],
+      commitMessageTopic: "{{{replace '^.*/' '' depName}}}",
+    },
+    {
+      matchFileNames: ["kubernetes/**"],
+      groupName: "cluster images",
+      semanticCommitType: "build",
+      semanticCommitScope: "k8s",
+    },
+    {
+      matchFileNames: [".github/scripts/**", ".github/argocd-diff-preview/**", ".github/workflows/argocd-diff.yml"],
+      matchManagers: ["custom.regex", "helm-values"],
+      groupName: "manifest checks",
+      semanticCommitType: "ci",
+      semanticCommitScope: "github",
+    },
+    {
+      matchDepNames: ["datreeio/CRDs-catalog"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
+      matchDepNames: ["argo-cd"],
+      groupName: "argo-cd",
+      semanticCommitType: "build",
+      semanticCommitScope: "k8s",
     },
     {
       matchDepNames: ["k3s-io/k3s", "k3s-io/k3s-selinux"],
