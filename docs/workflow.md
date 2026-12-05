@@ -40,6 +40,7 @@ Commits and PR titles follow Conventional Commits with a scope: `<type>(<scope>)
 - A body comes only when the title misses something important.
 - A commit holds a single logical change with its docs, and files go in by name.
 - Secrets, serial numbers, UUIDs and build output never go in a commit.
+- The commit-msg hook from [Installing the Git hooks](procedures/installing-the-git-hooks.md) checks each commit message against these rules.
 
 | Files | Scope |
 |---|---|

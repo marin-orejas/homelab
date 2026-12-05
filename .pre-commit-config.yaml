@@ -1,6 +1,15 @@
 ---
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
     hooks:
       - id: gitleaks
+  - repo: local
+    hooks:
+      - id: commit-rules
+        name: Check the commit message against the commit rules
+        entry: python3 .github/scripts/commit_text.py --commit-msg
+        language: unsupported
+        stages: [commit-msg]

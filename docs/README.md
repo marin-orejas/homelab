@@ -17,7 +17,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Creating the staging VM](procedures/creating-the-staging-vm.md) | The KVM VM `staging-rhel` on the desktop, up to the first Ansible run |
 | [Scanning the host with OpenSCAP](procedures/scanning-the-host-with-openscap.md) | CIS Server Level 1 scan with the HTML report on the desktop |
 | [Running the host playbooks](procedures/running-the-host-playbooks.md) | `site.yml` on the staging VM, then on the NUC, and a second run with `changed=0` |
-| [Installing the pre-commit hook](procedures/installing-the-pre-commit-hook.md) | gitleaks hook that scans each commit for secrets and UUIDs |
+| [Installing the Git hooks](procedures/installing-the-git-hooks.md) | Hooks that scan each commit for secrets and check its message |
 | [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) | kubectl on the desktop with the k3s kubeconfig from the NUC |
 | [Scanning k3s with kube-bench](procedures/scanning-k3s-with-kube-bench.md) | k3s CIS 1.11 scan with the JSON report on the desktop |
 | [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md) | Argo CD installed once with Helm, then managing itself from main |
