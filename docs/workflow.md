@@ -95,6 +95,7 @@ The lint job runs on each pull request to main and stops at the first tool that 
 |---|---|
 | `commit_text.py` | The PR title against the commit rules |
 | gitleaks | Secrets and UUIDs in the commits of the PR |
+| typos | Spelling in Markdown, in British English |
 | yamllint | YAML in the whole repo |
 | actionlint | Workflows and their shell scripts |
 | zizmor | Workflow security |

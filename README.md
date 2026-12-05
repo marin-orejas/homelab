@@ -35,7 +35,7 @@ flowchart LR
 
 - A single Intel NUC on RHEL 10 runs k3s on embedded etcd, with SELinux enforcing and the restricted Pod Security standard.
 - Every change reaches main through a pull request, and a change to `kubernetes/` gets a comment with the Argo CD diff.
-- A required lint check runs 6 tools on each pull request and fails on any Secret without SOPS.
+- A required lint check runs 7 tools on each pull request and fails on any Secret without SOPS.
 - Renovate opens a weekly pull request for each group of pinned versions, and each one passes the same lint check.
 - Version 1 ran 9 Docker containers and served 117 films and 10 series.
 
@@ -47,7 +47,7 @@ flowchart LR
 | Cluster | k3s |
 | Delivery | Argo CD |
 | Secrets | SOPS, age, KSOPS |
-| CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint, kubeconform, argocd-diff-preview, Renovate |
+| CI | GitHub Actions, gitleaks, typos, yamllint, actionlint, zizmor, ansible-lint, kubeconform, argocd-diff-preview, Renovate |
 
 ## Project structure
 

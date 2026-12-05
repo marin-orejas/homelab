@@ -1,0 +1,10 @@
+[files]
+ignore-hidden = false
+extend-exclude = ["*", "!*/", "!*.md", ".git/"]
+
+[default]
+locale = "en-gb"
+extend-ignore-re = ["(?s)```.*?```", "`[^`\\n]+`"]
+
+[default.extend-words]
+SCAP = "SCAP"

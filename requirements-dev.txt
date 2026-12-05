@@ -3,3 +3,4 @@ ansible-lint==26.11.1
 ansible-core==2.22.0
 zizmor==1.33.1
 pre-commit==4.7.0
+typos==1.53.0
