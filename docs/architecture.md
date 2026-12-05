@@ -1,6 +1,6 @@
 # Architecture
 
-This page shows the parts of the lab and how they connect. Ansible configures the host and k3s from the desktop, and Argo CD syncs everything inside the cluster from main.
+This page shows the parts of the lab, how I organize them and how they connect. Ansible configures the host and k3s from the desktop, and Argo CD syncs everything inside the cluster from main.
 
 ```mermaid
 flowchart LR
