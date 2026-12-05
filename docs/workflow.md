@@ -93,6 +93,7 @@ The lint job runs on each pull request to main and stops at the first tool that 
 
 | Tool | Checks |
 |---|---|
+| `commit_text.py` | The PR title against the commit rules |
 | gitleaks | Secrets and UUIDs in the commits of the PR |
 | yamllint | YAML in the whole repo |
 | actionlint | Workflows and their shell scripts |
@@ -102,6 +103,7 @@ The lint job runs on each pull request to main and stops at the first tool that 
 | `check-sops-secrets.py` | Every Secret in `kubernetes/` is encrypted with SOPS |
 
 - Every tool is pinned, so local runs use the same versions as CI.
+- The title check runs again when the PR title changes, so a fixed title needs no new push.
 - gitleaks exits with 0 when git cannot read the history, so the step also fails when it scans no commits.
 - CI has no age key, so a stub replaces KSOPS and the SOPS Secrets stay out of the build.
 - zizmor checks through the GitHub API that each pinned commit comes from the action's own repository.

@@ -4,6 +4,7 @@ name: Lint
 on:
   pull_request:
     branches: [main]
+    types: [opened, edited, synchronize, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -20,6 +21,9 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: python3 .github/scripts/commit_text.py --pr-title "$TITLE"
       # gitleaks exits with 0 when git cannot read the history (gitleaks/gitleaks#2129), so the step also
       # needs at least 1 scanned commit. shell: bash adds pipefail, so a leak still fails the step through tee.
       # --no-color keeps colour codes out of the log line that grep reads.
