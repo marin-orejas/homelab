@@ -22,7 +22,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Scanning k3s with kube-bench](procedures/scanning-k3s-with-kube-bench.md) | k3s CIS 1.11 scan with the JSON report on the desktop |
 | [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md) | Argo CD installed once with Helm, then managing itself from main |
 | [Encrypting a secret with SOPS](procedures/encrypting-a-secret-with-sops.md) | Secret encrypted with age on the desktop, decrypted by KSOPS in Argo CD |
-| [Creating the OpenTofu state bucket](procedures/creating-the-opentofu-state-bucket.md) | OpenTofu on the desktop, and the R2 bucket for its encrypted state |
+| [Setting up OpenTofu on the desktop](procedures/setting-up-opentofu-on-the-desktop.md) | OpenTofu on the desktop, the R2 bucket for its encrypted state, and its 2 tokens |
 
 ## Decisions
 
