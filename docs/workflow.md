@@ -100,6 +100,7 @@ The lint job runs on each pull request to main and stops at the first tool that 
 | ansible-lint | Ansible playbooks and roles |
 | kubeconform | The built manifests in `kubernetes/` against the Kubernetes and CRD schemas |
 | `check-sops-secrets.py` | Every Secret in `kubernetes/` is encrypted with SOPS |
+| OpenTofu | Format and syntax of `tofu/`, with the providers from the lock file |
 
 - Every tool is pinned, so local runs use the same versions as CI.
 - gitleaks exits with 0 when git cannot read the history, so the step also fails when it scans no commits.
