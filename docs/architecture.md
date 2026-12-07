@@ -1,13 +1,15 @@
 # Architecture
 
-This page shows the parts of the lab and how they connect. Ansible configures the host and k3s from the desktop, and Argo CD syncs everything inside the cluster from main.
+This page shows the parts of the lab and how they connect. Ansible configures the host and k3s from the desktop, OpenTofu manages the DNS zone, and Argo CD syncs everything inside the cluster from main.
 
 ```mermaid
 flowchart LR
     main["GitHub: main"]
+    cloudflare["Cloudflare: DNS zone, R2 state bucket"]
     subgraph desktop["Fedora desktop"]
         ansible["Ansible"]
         kubectl["kubectl"]
+        tofu["OpenTofu"]
         subgraph staging["staging-rhel: KVM VM, RHEL 10"]
             k3s_staging["k3s"]
         end
@@ -21,6 +23,7 @@ flowchart LR
     kubectl -- HTTPS --> k3s_nuc
     main -- "kubernetes/" --> argocd
     argocd -- sync --> k3s_nuc
+    tofu -- HTTPS --> cloudflare
 ```
 
 ## Hosts
@@ -143,3 +146,11 @@ Argo CD syncs every object in the cluster from `kubernetes/` on main and manages
 - The UI has no Service outside the cluster and no SSO, so `kubectl port-forward` is the only way in.
 - `podinfo` in `kubernetes/infrastructure/` is a test service that proves the generator, self-heal and SOPS decryption.
 - The repo server decrypts SOPS files with KSOPS when it builds a folder with kustomize, see [ADR 0008](adr/0008-use-sops-with-age.md). It reads the age key from the Secret `sops-age`, the only Secret created by hand at the bootstrap.
+
+## Outside resources
+
+OpenTofu manages the Cloudflare DNS zone from the desktop, see [ADR 0009](adr/0009-manage-outside-resources-with-opentofu.md). Its state sits encrypted in its own R2 bucket, set up as [Setting up OpenTofu on the desktop](procedures/setting-up-opentofu-on-the-desktop.md) shows.
+
+- Every name under the lab subdomain points to `192.168.1.10`, so the LAN needs no DNS server of its own. This works only because the router does not drop private addresses in public answers.
+- The domain sends no mail, so its records tell other mail servers to refuse mail that claims to come from it.
+- The zone has DNSSEC, so OpenTofu refuses to destroy it. A new zone would need a new DS record at the registrar.

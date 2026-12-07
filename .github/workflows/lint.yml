@@ -50,4 +50,5 @@ jobs:
       - run: ansible-lint
       - run: .github/scripts/check-manifests.sh
       - run: python .github/scripts/check-sops-secrets.py
+      - run: .github/scripts/check-tofu.sh
     timeout-minutes: 10

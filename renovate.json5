@@ -37,6 +37,7 @@
       customType: "regex",
       managerFilePatterns: [
         "/^\\.github/scripts/check-manifests\\.sh$/",
+        "/^\\.github/scripts/check-tofu\\.sh$/",
         "/^\\.github/workflows/argocd-diff\\.yml$/",
       ],
       matchStrings: [
@@ -103,6 +104,25 @@
       groupName: "manifest checks",
       semanticCommitType: "ci",
       semanticCommitScope: "github",
+    },
+    {
+      matchDepNames: ["ghcr.io/opentofu/opentofu"],
+      groupName: "opentofu",
+    },
+    {
+      matchDatasources: ["terraform-provider", "terraform-module"],
+      registryUrls: ["https://registry.opentofu.org"],
+    },
+    {
+      matchManagers: ["terraform"],
+      matchDepTypes: ["required_version"],
+      enabled: false,
+    },
+    {
+      matchManagers: ["terraform"],
+      groupName: "opentofu providers",
+      semanticCommitType: "build",
+      semanticCommitScope: "tofu",
     },
     {
       matchDepNames: ["datreeio/CRDs-catalog"],
