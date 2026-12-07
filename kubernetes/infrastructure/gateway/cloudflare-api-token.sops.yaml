@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: cloudflare-api-token
+    namespace: cert-manager
+type: Opaque
+stringData:
+    api-token: ENC[AES256_GCM,data:vv0xQG6d0Hx3nvMe8NNkSQkVS+8EmaKbsRkWaVhglEbGW+mCWPICp79CJcL1GgUb0n+Ax44=,iv:qc6qm4EG+urB78ESaX/sYl82NmEYzBsG47BEe1ZQQUo=,tag:NqjT/33x7WFMuRqRRrSQcQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBXemNCSWU3RldRY1U5QWtN
+            NUFDVUFIUyt0M2Fqd21PUml1elhjRDgxQlNBClZrVitzeWFtRW1vYUJYWFNNbC9a
+            SlptT3RXYVVSc2FQTmVwMHo0V2R1L0kKLS0tIEwyZ1pFZmRneFJnM0NTR3BBOENq
+            Vmp0MS92UVhodHVYY0NOOTdQc3hrMHMK+lP/4BoUcCrC/4/xFHMoXD1JVtGLE4z4
+            it0Hjx3cmefo1KYbAmiiVcYy6u2sf72v4E2K0UEwWzJSrHRpa7xP/w==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age12rlgprp5fe7xm4kxtpzxz6p67ml4spqqq88343fcj0e2z69aks8q06hfq5
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-07T19:19:05Z"
+    mac: ENC[AES256_GCM,data:FcnF9Z90iraQa01W/2shpsoW5kkJvVK2JqxhZ8grtLl3mdyJZrK4/yFpLUCY1A2iXuzaoqZ26aSFGA6Dy6rrRZXEAN1V4iJpMA/d/ZyOM+UVHQF1BfIwKCDAsSsqLs7zAbO1DnHeH2kB7F31SX+6gEPRsvN7zjvUFlifzgWLULI=,iv:2xBglN8cRLF3GuWHSk10YjjB1IG5EQRa77OMhr+g/rk=,tag:P4E6VqK8clCteIVH43AIYw==,type:str]
+    version: 3.13.3

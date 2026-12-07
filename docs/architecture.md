@@ -137,8 +137,9 @@ The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardenin
 Argo CD syncs every object in the cluster from `kubernetes/` on main and manages itself, see [ADR 0007](adr/0007-use-argo-cd-with-applicationsets.md). Its single install by hand is in [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md).
 
 - Argo CD runs only on `nuc-rhel`, so every app runs once. `staging-rhel` tests only the host roles.
-- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, the AppProjects and the ApplicationSets.
+- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, the AppProjects and the ApplicationSets.
 - Each folder under `kubernetes/infrastructure/` and `kubernetes/apps/` becomes an Application with the folder's name, in a namespace of the same name.
+- An infrastructure app retries a failed sync 5 times, up to 5 min apart. An app that needs the CRDs or the namespace of another app syncs once they exist.
 - Self-heal undoes a change by hand. A folder removed from main takes its Application and its objects with it.
 - The root app and Argo CD itself keep their objects when their Application goes, so a wrong change in `kubernetes/bootstrap/` cannot delete Argo CD.
 - Argo CD does not prune its own objects, so a chart upgrade never deletes a part it needs to sync. A part that a new chart drops shows as `OutOfSync` and is deleted by hand.
@@ -146,6 +147,15 @@ Argo CD syncs every object in the cluster from `kubernetes/` on main and manages
 - The UI has no Service outside the cluster and no SSO, so `kubectl port-forward` is the only way in.
 - `podinfo` in `kubernetes/infrastructure/` is a test service that proves the generator, self-heal and SOPS decryption.
 - The repo server decrypts SOPS files with KSOPS when it builds a folder with kustomize, see [ADR 0008](adr/0008-use-sops-with-age.md). It reads the age key from the Secret `sops-age`, the only Secret created by hand at the bootstrap.
+
+## Certificates
+
+cert-manager issues a single wildcard certificate for every name under the lab subdomain, from Let's Encrypt. The issuer and the certificate are in `kubernetes/infrastructure/gateway/`.
+
+- Let's Encrypt checks the name with a DNS-01 challenge, a TXT record that cert-manager writes in the Cloudflare zone. HTTP-01 cannot work, because no port of the lab is open to the internet.
+- The token for the challenge has DNS Edit and Zone Read on the zone only, apart from the OpenTofu token. It sits in Git encrypted with SOPS, in the `cert-manager` namespace, where the ClusterIssuer reads it.
+- cert-manager renews the certificate 30 days before it expires.
+- The ACME account has no e-mail address, because Let's Encrypt no longer sends expiry e-mails.
 
 ## Outside resources
 

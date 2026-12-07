@@ -1,0 +1,14 @@
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: lab
+  annotations:
+    argocd.argoproj.io/sync-options: SkipDryRunOnMissingResource=true
+spec:
+  secretName: lab-tls
+  dnsNames:
+    - "*.lab.makilele.com"
+  issuerRef:
+    kind: ClusterIssuer
+    name: letsencrypt
