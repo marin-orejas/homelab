@@ -1,4 +1,6 @@
 ---
+global:
+  domain: argocd.lab.makilele.com
 dex:
   enabled: false
 notifications:
@@ -6,6 +8,17 @@ notifications:
 configs:
   cm:
     kustomize.buildOptions: "--enable-alpha-plugins --enable-exec"
+  params:
+    server.insecure: true
+server:
+  httproute:
+    enabled: true
+    parentRefs:
+      - name: lab
+        namespace: gateway
+        sectionName: websecure
+    hostnames:
+      - argocd.lab.makilele.com
 repoServer:
   env:
     - name: SOPS_AGE_KEY_FILE

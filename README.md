@@ -23,8 +23,11 @@ flowchart LR
     subgraph nuc["nuc-rhel: NUC, RHEL 10"]
         k3s_nuc["k3s"]
         argocd["Argo CD"]
+        traefik["Traefik Gateway"]
     end
     cloudflare["Cloudflare: DNS zone, R2 state bucket"]
+    lan["LAN client"] -- "HTTPS *.lab" --> traefik
+    traefik --> argocd
     desktop -- PR --> pr
     ansible -- SSH --> staging
     ansible -- SSH --> nuc
@@ -49,6 +52,7 @@ flowchart LR
 | Host | RHEL 10, Ansible |
 | Outside resources | OpenTofu, Cloudflare DNS, Cloudflare R2 |
 | Cluster | k3s |
+| Routing and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt |
 | Delivery | Argo CD |
 | Secrets | SOPS, age, KSOPS |
 | CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint, kubeconform, argocd-diff-preview, Renovate |
