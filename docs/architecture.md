@@ -17,7 +17,10 @@ flowchart LR
     subgraph nuc["nuc-rhel: NUC, RHEL 10"]
         k3s_nuc["k3s"]
         argocd["Argo CD"]
+        traefik["Traefik Gateway"]
     end
+    lan["LAN client"] -- "HTTPS *.lab" --> traefik
+    traefik --> argocd
     ansible -- SSH --> staging
     ansible -- SSH --> nuc
     kubectl -- HTTPS --> k3s_nuc
@@ -117,7 +120,8 @@ Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcin
 - The installer labels the binary for SELinux only when it installs the policy RPM itself. The role sets the label, then starts k3s, because systemd cannot run the binary without it.
 - A new pinned version reruns the installer, which replaces the binary but does not restart k3s. The role labels the new binary first and restarts k3s after it.
 - `nuc-rhel` pins its node IP to `192.168.1.10`, because a plugged cable changes the default route. `staging-rhel` uses its DHCP address.
-- firewalld opens only the API port to the LAN. The pod and service ranges sit in the `trusted` zone, or firewalld drops the traffic between pods and to the cluster DNS.
+- firewalld opens the API port to the LAN. The pod and service ranges sit in the `trusted` zone, or firewalld drops the traffic between pods and to the cluster DNS.
+- Ports 80 and 443 reach Traefik without a firewalld rule. ServiceLB forwards them to the pod with DNAT, and firewalld accepts such traffic with its default `StrictForwardPorts=no`.
 - kubectl on the desktop reaches only `nuc-rhel`, as [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) shows. On `staging-rhel`, `k3s kubectl` runs on the VM itself.
 - k3s runs on IPv4 only, because the home network gives no global IPv6 address.
 
@@ -137,15 +141,35 @@ The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardenin
 Argo CD syncs every object in the cluster from `kubernetes/` on main and manages itself, see [ADR 0007](adr/0007-use-argo-cd-with-applicationsets.md). Its single install by hand is in [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md).
 
 - Argo CD runs only on `nuc-rhel`, so every app runs once. `staging-rhel` tests only the host roles.
-- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, the AppProjects and the ApplicationSets.
+- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, the AppProjects and the ApplicationSets.
 - Each folder under `kubernetes/infrastructure/` and `kubernetes/apps/` becomes an Application with the folder's name, in a namespace of the same name.
+- An infrastructure app retries a failed sync 5 times, up to 5 min apart. An app that needs the CRDs or the namespace of another app syncs once they exist.
 - Self-heal undoes a change by hand. A folder removed from main takes its Application and its objects with it.
 - The root app and Argo CD itself keep their objects when their Application goes, so a wrong change in `kubernetes/bootstrap/` cannot delete Argo CD.
 - Argo CD does not prune its own objects, so a chart upgrade never deletes a part it needs to sync. A part that a new chart drops shows as `OutOfSync` and is deleted by hand.
 - The `infrastructure` project may create cluster-wide objects such as CRDs. The `apps` project may create only namespaced objects and its own namespace.
-- The UI has no Service outside the cluster and no SSO, so `kubectl port-forward` is the only way in.
+- The UI is at `https://argocd.lab.makilele.com` on the LAN, with the admin login and no SSO.
 - `podinfo` in `kubernetes/infrastructure/` is a test service that proves the generator, self-heal and SOPS decryption.
 - The repo server decrypts SOPS files with KSOPS when it builds a folder with kustomize, see [ADR 0008](adr/0008-use-sops-with-age.md). It reads the age key from the Secret `sops-age`, the only Secret created by hand at the bootstrap.
+
+## Certificates
+
+cert-manager issues a single wildcard certificate for every name under the lab subdomain, from Let's Encrypt. The issuer and the certificate are in `kubernetes/infrastructure/gateway/`.
+
+- Let's Encrypt checks the name with a DNS-01 challenge, a TXT record that cert-manager writes in the Cloudflare zone. HTTP-01 cannot work, because no port of the lab is open to the internet.
+- The token for the challenge has DNS Edit and Zone Read on the zone only, apart from the OpenTofu token. It sits in Git encrypted with SOPS, in the `cert-manager` namespace, where the ClusterIssuer reads it.
+- cert-manager renews the certificate 30 days before it expires.
+- The ACME account has no e-mail address, because Let's Encrypt no longer sends expiry e-mails.
+
+## Gateway
+
+The bundled Traefik routes every name under the lab subdomain through a single Gateway, see [ADR 0010](adr/0010-route-the-lab-with-gateway-api-on-traefik.md). Its objects are in `kubernetes/infrastructure/gateway/`.
+
+- ServiceLB publishes Traefik on ports 80 and 443 of the node. The Gateway listeners use the Traefik ports behind them, 8000 and 8443.
+- The Gateway ends TLS with the wildcard certificate. An HTTPRoute from any namespace may attach to its HTTPS listener.
+- HTTP answers every request with a redirect to HTTPS.
+- A HelmChartConfig turns on the Gateway API provider of Traefik and turns off the default Gateway of its chart.
+- The Argo CD server runs without TLS, because the Gateway ends it.
 
 ## Outside resources
 

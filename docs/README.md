@@ -37,3 +37,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0007](adr/0007-use-argo-cd-with-applicationsets.md) | Use Argo CD with ApplicationSets |
 | [0008](adr/0008-use-sops-with-age.md) | Use SOPS with age |
 | [0009](adr/0009-manage-outside-resources-with-opentofu.md) | Manage outside resources with OpenTofu |
+| [0010](adr/0010-route-the-lab-with-gateway-api-on-traefik.md) | Route the lab with Gateway API on Traefik |

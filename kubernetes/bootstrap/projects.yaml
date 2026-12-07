@@ -9,6 +9,7 @@ metadata:
 spec:
   sourceRepos:
     - https://github.com/marin-orejas/homelab.git
+    - https://charts.jetstack.io
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "*"
