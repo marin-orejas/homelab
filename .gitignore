@@ -1,3 +1,7 @@
 .env
 .venv/
 .ansible/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
