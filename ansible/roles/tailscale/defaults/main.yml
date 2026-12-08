@@ -1,0 +1,6 @@
+---
+tailscale_repo_url: https://pkgs.tailscale.com/stable/rhel/10
+tailscale_key_fingerprint: 2596A99EAAB33821893C0A79458CA832957F5868
+tailscale_tags:
+  - tag:lab
+tailscale_advertise_routes: []

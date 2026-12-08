@@ -53,6 +53,7 @@ flowchart LR
 | Outside resources | OpenTofu, Cloudflare DNS, Cloudflare R2 |
 | Cluster | k3s |
 | Routing and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt |
+| Remote access | Tailscale |
 | Delivery | Argo CD |
 | Secrets | SOPS, age, KSOPS |
 | CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint, kubeconform, argocd-diff-preview, Renovate |
@@ -75,7 +76,7 @@ flowchart LR
 | Host: Ansible configuration and hardening of the NUC | done |
 | Repo security: dependency updates, workflow hardening and secret protection | done |
 | Cluster: k3s installed by Ansible and managed by Argo CD | done |
-| Platform: DNS as code, HTTPS names and remote access | in progress |
+| Platform: DNS as code, HTTPS names and remote access | done |
 | Delivery and observability: own app through CI and Argo CD, metrics, logs and phone alerts | planned |
 | Backup and recovery: off-site backups in AWS S3, a rebuild from an empty disk and the v2.0.0 release | planned |
 | Apps: self-hosted apps, one at a time | planned |

@@ -23,6 +23,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md) | Argo CD installed once with Helm, then managing itself from main |
 | [Encrypting a secret with SOPS](procedures/encrypting-a-secret-with-sops.md) | Secret encrypted with age on the desktop, decrypted by KSOPS in Argo CD |
 | [Setting up OpenTofu on the desktop](procedures/setting-up-opentofu-on-the-desktop.md) | OpenTofu on the desktop, the R2 bucket for its encrypted state, and its 2 tokens |
+| [Setting up the tailnet](procedures/setting-up-the-tailnet.md) | Tailnet policy, OAuth client and its secret in SOPS, before the first Tailscale run |
 
 ## Decisions
 
@@ -38,3 +39,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0008](adr/0008-use-sops-with-age.md) | Use SOPS with age |
 | [0009](adr/0009-manage-outside-resources-with-opentofu.md) | Manage outside resources with OpenTofu |
 | [0010](adr/0010-route-the-lab-with-gateway-api-on-traefik.md) | Route the lab with Gateway API on Traefik |
+| [0011](adr/0011-reach-the-lab-through-tailscale.md) | Reach the lab through Tailscale |

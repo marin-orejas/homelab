@@ -1,0 +1,6 @@
+---
+- name: Join the tailnet
+  hosts: production
+  become: true
+  roles:
+    - role: tailscale
