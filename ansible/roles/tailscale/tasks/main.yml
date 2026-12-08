@@ -1,0 +1,52 @@
+---
+- name: Trust the Tailscale repo key
+  ansible.builtin.rpm_key:
+    key: "{{ tailscale_repo_url }}/repo.gpg"
+    fingerprint: "{{ tailscale_key_fingerprint }}"
+    state: present
+
+- name: Add the Tailscale stable repo
+  ansible.builtin.yum_repository:
+    name: tailscale-stable
+    description: Tailscale stable
+    baseurl: "{{ tailscale_repo_url }}/$basearch"
+    gpgkey: "{{ tailscale_repo_url }}/repo.gpg"
+    gpgcheck: true
+    repo_gpgcheck: true
+
+- name: Install Tailscale
+  ansible.builtin.dnf:
+    name: tailscale
+    state: present
+
+- name: Enable and start tailscaled
+  ansible.builtin.systemd_service:
+    name: tailscaled
+    enabled: true
+    state: started
+
+- name: Read the Tailscale state
+  ansible.builtin.command:
+    cmd: tailscale status --json
+  register: tailscale_status
+  changed_when: false
+  failed_when: false
+
+- name: Join the tailnet with the tags and routes
+  when: (tailscale_status.stdout | default('{}', true) | from_json).BackendState | default('') != 'Running'
+  ansible.builtin.command:
+    argv:
+      - tailscale
+      - up
+      - "--auth-key={{ tailscale_auth_key }}"
+      - "--advertise-tags={{ tailscale_tags | join(',') }}"
+      - "--advertise-routes={{ tailscale_advertise_routes | join(',') }}"
+  register: tailscale_up
+  changed_when: true
+  failed_when: false
+  no_log: true
+
+- name: Stop with the error from tailscale up
+  when: tailscale_up.rc | default(0) != 0
+  ansible.builtin.fail:
+    msg: "{{ tailscale_up.stderr }}"

@@ -7,3 +7,6 @@
 
 - name: Install k3s
   ansible.builtin.import_playbook: playbooks/k3s.yml
+
+- name: Join the tailnet
+  ansible.builtin.import_playbook: playbooks/tailscale.yml

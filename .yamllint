@@ -20,3 +20,4 @@ rules:
   document-start:
     ignore: |
       *.sops.yaml
+      *.sops.yml

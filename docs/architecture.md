@@ -20,6 +20,7 @@ flowchart LR
         traefik["Traefik Gateway"]
     end
     lan["LAN client"] -- "HTTPS *.lab" --> traefik
+    remote["Tailscale client"] -- "HTTPS *.lab over Tailscale" --> traefik
     traefik --> argocd
     ansible -- SSH --> staging
     ansible -- SSH --> nuc
@@ -170,6 +171,16 @@ The bundled Traefik routes every name under the lab subdomain through a single G
 - HTTP answers every request with a redirect to HTTPS.
 - A HelmChartConfig turns on the Gateway API provider of Traefik and turns off the default Gateway of its chart.
 - The Argo CD server runs without TLS, because the Gateway ends it.
+
+## Remote access
+
+Tailscale reaches the lab from away from home with no open port, see [ADR 0011](adr/0011-reach-the-lab-through-tailscale.md). The role `tailscale` joins only `nuc-rhel` to the tailnet, after the hand steps in [Setting up the tailnet](procedures/setting-up-the-tailnet.md).
+
+- The NUC advertises its own address `192.168.1.10/32` as a subnet route, so the lab names and their certificate work unchanged over Tailscale.
+- The tailnet policy approves the route of a `tag:lab` device on its own. A tagged device has no key expiry.
+- firewalld needs no change. Traffic from the tailnet reaches Traefik the same way as traffic from the LAN.
+- The staging VM stays out of the tailnet, because it needs no remote access.
+- Firefox drops private addresses from DNS over HTTPS answers, so each client has `lab.makilele.com` as an exception.
 
 ## Outside resources
 
