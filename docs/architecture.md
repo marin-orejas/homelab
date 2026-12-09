@@ -198,6 +198,8 @@ kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in th
 - Alloy reads the pod logs through the Kubernetes API, so it needs no host access. It labels each line with `namespace`, `pod` and `container`.
 - Grafana is at `https://grafana.lab.makilele.com`, with the admin login from the SOPS Secret `grafana-admin`. It keeps no state, so a change in its UI is lost at the next restart.
 - Grafana reads Loki as a second data source with the fixed uid `loki`, so a dashboard in Git can point to it.
+- Grafana loads every ConfigMap with the label `grafana_dashboard: "1"`, from any namespace. The dashboards are JSON files in `kubernetes/infrastructure/monitoring/dashboards/`, and Kustomize packs them into a single ConfigMap.
+- Grafana cannot save a dashboard from Git. A change is made in the UI, and the JSON from its export replaces the file in Git.
 
 ## Outside resources
 
