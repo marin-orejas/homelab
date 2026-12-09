@@ -209,6 +209,11 @@ The CloudNativePG operator runs PostgreSQL for the apps, see [ADR 0013](adr/0013
 - The `Cluster` CRD is larger than the 262 KB limit of a client-side apply, so the app syncs with server-side apply.
 - Prometheus reads the operator metrics through the PodMonitor of the chart.
 - Grafana loads the CloudNativePG dashboard of the chart from a ConfigMap in `cnpg-system`.
+- Each app keeps its `Cluster` and PodMonitor in its folder under `kubernetes/apps/`, so the database comes and goes with the app.
+- A cluster runs a single instance, because a second one on the same node adds no protection from a node failure.
+- The image is a `minimal` one pinned by digest, because the `system` images are deprecated.
+- Each app has its own PodMonitor, because the `enablePodMonitor` field of a `Cluster` is deprecated.
+- The operator creates the Secret `shortlink-db-app` with the login of the app user, so no database password goes into SOPS.
 
 ## Outside resources
 

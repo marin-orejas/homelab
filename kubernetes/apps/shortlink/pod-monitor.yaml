@@ -1,0 +1,11 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: shortlink-db
+spec:
+  selector:
+    matchLabels:
+      cnpg.io/cluster: shortlink-db
+  podMetricsEndpoints:
+    - port: metrics
