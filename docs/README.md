@@ -40,3 +40,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0009](adr/0009-manage-outside-resources-with-opentofu.md) | Manage outside resources with OpenTofu |
 | [0010](adr/0010-route-the-lab-with-gateway-api-on-traefik.md) | Route the lab with Gateway API on Traefik |
 | [0011](adr/0011-reach-the-lab-through-tailscale.md) | Reach the lab through Tailscale |
+| [0012](adr/0012-use-kube-prometheus-stack-and-loki.md) | Use kube-prometheus-stack and Loki |
