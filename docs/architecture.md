@@ -144,7 +144,7 @@ The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardenin
 Argo CD syncs every object in the cluster from `kubernetes/` on main and manages itself, see [ADR 0007](adr/0007-use-argo-cd-with-applicationsets.md). Its single install by hand is in [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md).
 
 - Argo CD runs only on `nuc-rhel`, so every app runs once. `staging-rhel` tests only the host roles.
-- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, kube-prometheus-stack, Loki, Alloy, the AppProjects and the ApplicationSets.
+- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, kube-prometheus-stack, Loki, Alloy, CloudNativePG, the AppProjects and the ApplicationSets.
 - Each folder under `kubernetes/infrastructure/` and `kubernetes/apps/` becomes an Application with the folder's name, in a namespace of the same name.
 - An infrastructure app retries a failed sync 5 times, up to 5 min apart. An app that needs the CRDs or the namespace of another app syncs once they exist.
 - Self-heal undoes a change by hand. A folder removed from main takes its Application and its objects with it.
@@ -200,6 +200,15 @@ kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in th
 - Grafana reads Loki as a second data source with the fixed uid `loki`, so a dashboard in Git can point to it.
 - Grafana loads every ConfigMap with the label `grafana_dashboard: "1"`, from any namespace. The dashboards are JSON files in `kubernetes/infrastructure/monitoring/dashboards/`, and Kustomize packs them into a single ConfigMap.
 - Grafana cannot save a dashboard from Git. A change is made in the UI, and the JSON from its export replaces the file in Git.
+
+## Databases
+
+The CloudNativePG operator runs PostgreSQL for the apps, see [ADR 0013](adr/0013-run-postgresql-with-cloudnativepg.md). It runs in the `cnpg-system` namespace and watches `Cluster` objects in every namespace.
+
+- The chart version is pinned in `kubernetes/bootstrap/cloudnative-pg.yaml`, and Renovate opens a PR for each new version.
+- The `Cluster` CRD is larger than the 262 KB limit of a client-side apply, so the app syncs with server-side apply.
+- Prometheus reads the operator metrics through the PodMonitor of the chart.
+- Grafana loads the CloudNativePG dashboard of the chart from a ConfigMap in `cnpg-system`.
 
 ## Outside resources
 
