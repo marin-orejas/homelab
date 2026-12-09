@@ -146,7 +146,7 @@ Argo CD syncs every object in the cluster from `kubernetes/` on main and manages
 - Argo CD runs only on `nuc-rhel`, so every app runs once. `staging-rhel` tests only the host roles.
 - The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, kube-prometheus-stack, Loki, Alloy, CloudNativePG, the AppProjects and the ApplicationSets.
 - Each folder under `kubernetes/infrastructure/` and `kubernetes/apps/` becomes an Application with the folder's name, in a namespace of the same name.
-- An infrastructure app retries a failed sync 5 times, up to 5 min apart. An app that needs the CRDs or the namespace of another app syncs once they exist.
+- Each app of the 2 ApplicationSets retries a failed sync 5 times, up to 5 min apart. An app that needs the CRDs or the namespace of another app syncs once they exist.
 - Self-heal undoes a change by hand. A folder removed from main takes its Application and its objects with it.
 - The root app and Argo CD itself keep their objects when their Application goes, so a wrong change in `kubernetes/bootstrap/` cannot delete Argo CD.
 - Argo CD does not prune its own objects, so a chart upgrade never deletes a part it needs to sync. A part that a new chart drops shows as `OutOfSync` and is deleted by hand.
