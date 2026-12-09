@@ -18,7 +18,7 @@ flowchart LR
         k3s_nuc["k3s"]
         argocd["Argo CD"]
         traefik["Traefik Gateway"]
-        grafana["Grafana, Prometheus"]
+        grafana["Grafana, Prometheus, Loki"]
     end
     lan["LAN client"] -- "HTTPS *.lab" --> traefik
     remote["Tailscale client"] -- "HTTPS *.lab over Tailscale" --> traefik
@@ -144,7 +144,7 @@ The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardenin
 Argo CD syncs every object in the cluster from `kubernetes/` on main and manages itself, see [ADR 0007](adr/0007-use-argo-cd-with-applicationsets.md). Its single install by hand is in [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md).
 
 - Argo CD runs only on `nuc-rhel`, so every app runs once. `staging-rhel` tests only the host roles.
-- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, kube-prometheus-stack, the AppProjects and the ApplicationSets.
+- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, kube-prometheus-stack, Loki, Alloy, the AppProjects and the ApplicationSets.
 - Each folder under `kubernetes/infrastructure/` and `kubernetes/apps/` becomes an Application with the folder's name, in a namespace of the same name.
 - An infrastructure app retries a failed sync 5 times, up to 5 min apart. An app that needs the CRDs or the namespace of another app syncs once they exist.
 - Self-heal undoes a change by hand. A folder removed from main takes its Application and its objects with it.
@@ -186,7 +186,7 @@ Tailscale reaches the lab from away from home with no open port, see [ADR 0011](
 
 ## Monitoring
 
-kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in the `monitoring` namespace, see [ADR 0012](adr/0012-use-kube-prometheus-stack-and-loki.md). Its values are in `kubernetes/bootstrap/kube-prometheus-stack/values.yaml`.
+kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in the `monitoring` namespace, see [ADR 0012](adr/0012-use-kube-prometheus-stack-and-loki.md). Loki and Alloy run in the same namespace, and each chart has its values in `kubernetes/bootstrap/<app>/values.yaml`.
 
 - k3s runs all control-plane parts in a single process, so the API server and kubelet targets carry the metrics of every part.
 - The chart's own targets for the scheduler, controller manager, kube-proxy and etcd are off, with their rules and dashboards.
@@ -194,7 +194,10 @@ kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in th
 - Prometheus keeps 10 days of data, at most 8 GB, on a 10 GiB local-path volume.
 - node-exporter reads the host through its network, processes and file system. Pod Security allows that only at `privileged`, so the `monitoring` namespace has that level.
 - Alertmanager is off until alerts have a receiver.
+- Loki runs as a single process with no cache, gateway or canary. It keeps the logs of every pod for 7 days on a 10 GiB local-path volume.
+- Alloy reads the pod logs through the Kubernetes API, so it needs no host access. It labels each line with `namespace`, `pod` and `container`.
 - Grafana is at `https://grafana.lab.makilele.com`, with the admin login from the SOPS Secret `grafana-admin`. It keeps no state, so a change in its UI is lost at the next restart.
+- Grafana reads Loki as a second data source with the fixed uid `loki`, so a dashboard in Git can point to it.
 
 ## Outside resources
 
