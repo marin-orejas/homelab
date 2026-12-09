@@ -10,6 +10,7 @@ spec:
   sourceRepos:
     - https://github.com/marin-orejas/homelab.git
     - https://charts.jetstack.io
+    - https://prometheus-community.github.io/helm-charts
   destinations:
     - server: https://kubernetes.default.svc
       namespace: "*"

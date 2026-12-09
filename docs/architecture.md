@@ -18,10 +18,12 @@ flowchart LR
         k3s_nuc["k3s"]
         argocd["Argo CD"]
         traefik["Traefik Gateway"]
+        grafana["Grafana, Prometheus"]
     end
     lan["LAN client"] -- "HTTPS *.lab" --> traefik
     remote["Tailscale client"] -- "HTTPS *.lab over Tailscale" --> traefik
     traefik --> argocd
+    traefik --> grafana
     ansible -- SSH --> staging
     ansible -- SSH --> nuc
     kubectl -- HTTPS --> k3s_nuc
@@ -131,7 +133,7 @@ Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcin
 The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardening-guide) for v1.29 and newer.
 
 - The kubelet refuses to start when 4 kernel parameters differ from its defaults. The role sets them in `/etc/sysctl.d/90-kubelet.conf` before k3s starts.
-- Pod Security enforces `restricted` in every namespace except `kube-system`, where the bundled parts run. A pod that runs as root or keeps its capabilities is rejected.
+- Pod Security enforces `restricted` in every namespace except `kube-system`, where the bundled parts run, and `monitoring`, see [Monitoring](#monitoring). A pod that runs as root or keeps its capabilities is rejected.
 - The audit log records every API request at the `Metadata` level, so request bodies and Secret values stay out of it. It keeps 10 files of 100 MB for 30 days, in a folder with mode `700`.
 - Secrets are encrypted with AES-CBC in etcd and its snapshots. The key sits on the node, so the encryption protects the snapshots, not a node where someone has root.
 - EventRateLimit caps Events per namespace and per user, with the example limits from the Kubernetes docs.
@@ -142,7 +144,7 @@ The role applies the [k3s hardening guide](https://docs.k3s.io/security/hardenin
 Argo CD syncs every object in the cluster from `kubernetes/` on main and manages itself, see [ADR 0007](adr/0007-use-argo-cd-with-applicationsets.md). Its single install by hand is in [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md).
 
 - Argo CD runs only on `nuc-rhel`, so every app runs once. `staging-rhel` tests only the host roles.
-- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, the AppProjects and the ApplicationSets.
+- The root app reads the files at the top of `kubernetes/bootstrap/`: Argo CD itself, cert-manager, kube-prometheus-stack, the AppProjects and the ApplicationSets.
 - Each folder under `kubernetes/infrastructure/` and `kubernetes/apps/` becomes an Application with the folder's name, in a namespace of the same name.
 - An infrastructure app retries a failed sync 5 times, up to 5 min apart. An app that needs the CRDs or the namespace of another app syncs once they exist.
 - Self-heal undoes a change by hand. A folder removed from main takes its Application and its objects with it.
@@ -181,6 +183,18 @@ Tailscale reaches the lab from away from home with no open port, see [ADR 0011](
 - firewalld needs no change. Traffic from the tailnet reaches Traefik the same way as traffic from the LAN.
 - The staging VM stays out of the tailnet, because it needs no remote access.
 - Firefox drops private addresses from DNS over HTTPS answers, so each client has `lab.makilele.com` as an exception.
+
+## Monitoring
+
+kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in the `monitoring` namespace, see [ADR 0012](adr/0012-use-kube-prometheus-stack-and-loki.md). Its values are in `kubernetes/bootstrap/kube-prometheus-stack/values.yaml`.
+
+- k3s runs all control-plane parts in a single process, so the API server and kubelet targets carry the metrics of every part.
+- The chart's own targets for the scheduler, controller manager, kube-proxy and etcd are off, with their rules and dashboards.
+- Prometheus picks up every ServiceMonitor, PodMonitor and PrometheusRule in the cluster, not only the ones with the chart's `release` label.
+- Prometheus keeps 10 days of data, at most 8 GB, on a 10 GiB local-path volume.
+- node-exporter reads the host through its network, processes and file system. Pod Security allows that only at `privileged`, so the `monitoring` namespace has that level.
+- Alertmanager is off until alerts have a receiver.
+- Grafana is at `https://grafana.lab.makilele.com`, with the admin login from the SOPS Secret `grafana-admin`. It keeps no state, so a change in its UI is lost at the next restart.
 
 ## Outside resources
 

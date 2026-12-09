@@ -1,0 +1,37 @@
+---
+alertmanager:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
+grafana:
+  admin:
+    existingSecret: grafana-admin
+  route:
+    main:
+      enabled: true
+      hostnames:
+        - grafana.lab.makilele.com
+      parentRefs:
+        - name: lab
+          namespace: gateway
+          sectionName: websecure
+prometheus:
+  prometheusSpec:
+    retentionSize: 8GB
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 10Gi
