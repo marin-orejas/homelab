@@ -227,6 +227,9 @@ shortlink is my own URL shortener in Go, with its code and image build in the re
 - `/healthz` serves both probes and never checks the database. A database outage then shows as 5xx answers of the app, not as a pod that leaves the Service.
 - The app runs as UID 65532 with a read-only root file system and no service account token, because it needs no disk and no Kubernetes API.
 - Prometheus reads `/metrics` through a ServiceMonitor.
+- A default-deny NetworkPolicy blocks all traffic in the `shortlink` namespace, and k3s enforces it with its built-in policy controller.
+- The app takes traffic only from Traefik and Prometheus, and it reaches only DNS and its database.
+- The database takes traffic from the app, from the CloudNativePG operator on its status port and from Prometheus. It reaches only the API server, which its instance manager watches.
 
 ## Outside resources
 

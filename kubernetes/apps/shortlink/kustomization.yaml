@@ -8,3 +8,6 @@ resources:
   - service.yaml
   - http-route.yaml
   - service-monitor.yaml
+  - default-deny.yaml
+  - app-network-policy.yaml
+  - database-network-policy.yaml
