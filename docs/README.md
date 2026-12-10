@@ -42,3 +42,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0011](adr/0011-reach-the-lab-through-tailscale.md) | Reach the lab through Tailscale |
 | [0012](adr/0012-use-kube-prometheus-stack-and-loki.md) | Use kube-prometheus-stack and Loki |
 | [0013](adr/0013-run-postgresql-with-cloudnativepg.md) | Run PostgreSQL with CloudNativePG |
+| [0014](adr/0014-deliver-shortlink-by-image-digest.md) | Deliver shortlink by image digest |
