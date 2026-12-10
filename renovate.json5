@@ -47,6 +47,14 @@
     },
     {
       customType: "regex",
+      managerFilePatterns: ["/^kubernetes/.+\\.yaml$/"],
+      matchStrings: [
+        "imageName: (?<depName>[a-z0-9.-]+\\.[a-z]+/[a-z0-9._/-]+):(?<currentValue>[0-9][a-z0-9.-]*)@(?<currentDigest>sha256:[a-f0-9]{64})",
+      ],
+      datasourceTemplate: "docker",
+    },
+    {
+      customType: "regex",
       managerFilePatterns: ["/^\\.github/workflows/argocd-diff\\.yml$/"],
       matchStrings: ["ARGOCD_CHART_VERSION=(?<currentValue>\\S+)"],
       depNameTemplate: "argo-cd",
@@ -94,7 +102,17 @@
     },
     {
       matchFileNames: ["kubernetes/**"],
+      matchDepNames: ["!ghcr.io/marin-orejas/shortlink"],
       groupName: "cluster images",
+      semanticCommitType: "build",
+      semanticCommitScope: "k8s",
+    },
+    {
+      matchDepNames: ["ghcr.io/marin-orejas/shortlink"],
+      matchUpdateTypes: ["digest"],
+      schedule: ["at any time"],
+      minimumReleaseAge: "0 days",
+      automerge: true,
       semanticCommitType: "build",
       semanticCommitScope: "k8s",
     },

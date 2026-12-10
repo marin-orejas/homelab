@@ -222,7 +222,8 @@ The CloudNativePG operator runs PostgreSQL for the apps, see [ADR 0013](adr/0013
 shortlink is my own URL shortener in Go, with its code and image build in the repo `marin-orejas/shortlink`. Its objects are in `kubernetes/apps/shortlink/`, next to its database.
 
 - The API is at `https://shortlink.lab.makilele.com`. `POST /api/links` returns a code, and `GET /<code>` redirects to its URL.
-- The Deployment pins the `main` tag of `ghcr.io/marin-orejas/shortlink` by digest, so a new image runs only after a commit here changes the digest.
+- The Deployment pins the `main` tag of `ghcr.io/marin-orejas/shortlink` by digest, so a new image runs only after a commit here changes the digest, see [ADR 0014](adr/0014-deliver-shortlink-by-image-digest.md).
+- Renovate checks the digest at any time, outside its weekly schedule. Its pull request merges on its own once the lint check passes.
 - The app reads its database login from the key `uri` of the Secret `shortlink-db-app`.
 - `/healthz` serves both probes and never checks the database. A database outage then shows as 5xx answers of the app, not as a pod that leaves the Service.
 - The app runs as UID 65532 with a read-only root file system and no service account token, because it needs no disk and no Kubernetes API.

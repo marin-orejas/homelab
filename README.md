@@ -9,7 +9,7 @@ Version 2 is in progress, and version 1, a Docker Compose media server, is kept 
 ```mermaid
 flowchart LR
     subgraph github["GitHub"]
-        renovate["Renovate"] -- weekly PR --> pr["Pull request"]
+        renovate["Renovate"] -- "weekly PR, shortlink digest PR" --> pr["Pull request"]
         pr -- "lint check, Argo CD diff, squash merge" --> main["main"]
     end
     subgraph desktop["Fedora desktop"]
@@ -24,10 +24,12 @@ flowchart LR
         k3s_nuc["k3s"]
         argocd["Argo CD"]
         traefik["Traefik Gateway"]
+        shortlink["shortlink, PostgreSQL"]
     end
     cloudflare["Cloudflare: DNS zone, R2 state bucket"]
     lan["LAN client"] -- "HTTPS *.lab" --> traefik
     traefik --> argocd
+    traefik --> shortlink
     desktop -- PR --> pr
     ansible -- SSH --> staging
     ansible -- SSH --> nuc
@@ -43,6 +45,7 @@ flowchart LR
 - Every change reaches main through a pull request, and a change to `kubernetes/` gets a comment with the Argo CD diff.
 - A required lint check runs 7 tools on each pull request and fails on any Secret without SOPS.
 - Renovate opens a weekly pull request for each group of pinned versions, and each one passes the same lint check.
+- A merge in the shortlink repo reaches the cluster with no manual step, because Renovate merges each new image digest after lint.
 - Version 1 ran 9 Docker containers and served 117 films and 10 series.
 
 ## Tech stack
