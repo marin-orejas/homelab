@@ -129,6 +129,7 @@ Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcin
 - Ports 80 and 443 reach Traefik without a firewalld rule. ServiceLB forwards them to the pod with DNAT, and firewalld accepts such traffic with its default `StrictForwardPorts=no`.
 - kubectl on the desktop reaches only `nuc-rhel`, as [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) shows. On `staging-rhel`, `k3s kubectl` runs on the VM itself.
 - k3s runs on IPv4 only, because the home network gives no global IPv6 address.
+- The pods used about 3.8 GiB of the 30 GiB on `nuc-rhel` on 11 December 2026: `monitoring` 2.2 GiB, `argocd` 0.8 GiB, and each other namespace less than 0.4 GiB.
 
 ## k3s hardening
 
@@ -232,7 +233,7 @@ shortlink is my own URL shortener in Go, with its code and image build in the re
 - `/healthz` serves both probes and never checks the database. A database outage then shows as 5xx answers of the app, not as a pod that leaves the Service.
 - The app runs as UID 65532 with a read-only root file system and no service account token, because it needs no disk and no Kubernetes API.
 - Prometheus reads `/metrics` through a ServiceMonitor.
-- A PrometheusRule records the error ratio of shortlink and alerts when it burns the error budget too fast, see [ADR 0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md).
+- A PrometheusRule records the error ratio of shortlink and alerts when it burns the error budget too fast, see [ADR 0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md). The Grafana dashboard `shortlink SLO` shows the budget left and the burn rate.
 - A default-deny NetworkPolicy blocks all traffic in the `shortlink` namespace, and k3s enforces it with its built-in policy controller.
 - The app takes traffic only from Traefik and Prometheus, and it reaches only DNS and its database.
 - The database takes traffic from the app, from the CloudNativePG operator on its status port and from Prometheus. It reaches only the API server, which its instance manager watches.

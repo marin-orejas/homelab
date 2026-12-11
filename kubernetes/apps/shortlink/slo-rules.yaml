@@ -27,6 +27,11 @@ spec:
             (sum(rate(http_requests_total{namespace="shortlink", code=~"5.."}[6h])) or vector(0))
             /
             sum(rate(http_requests_total{namespace="shortlink"}[6h]))
+        - record: shortlink:http_errors:ratio_rate30d
+          expr: |
+            (sum(rate(http_requests_total{namespace="shortlink", code=~"5.."}[30d])) or vector(0))
+            /
+            sum(rate(http_requests_total{namespace="shortlink"}[30d]))
         - alert: ShortlinkErrorBudgetBurnFast
           expr: |
             shortlink:http_errors:ratio_rate1h > (14.4 * 0.005)
