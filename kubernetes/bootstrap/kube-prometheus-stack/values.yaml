@@ -54,6 +54,7 @@ grafana:
       url: http://loki.monitoring.svc:3100
 prometheus:
   prometheusSpec:
+    retention: 30d
     retentionSize: 8GB
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false

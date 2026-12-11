@@ -31,6 +31,7 @@ This index lists every page in `docs/`, grouped by page type.
 | Page | Content |
 |---|---|
 | [Lab heartbeat is missing](runbooks/lab-heartbeat-is-missing.md) | Healthchecks.io gets no ping from the Watchdog alert |
+| [shortlink burns its error budget](runbooks/shortlink-burns-its-error-budget.md) | Burn-rate alerts of the shortlink SLO |
 
 ## Decisions
 
@@ -50,3 +51,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0012](adr/0012-use-kube-prometheus-stack-and-loki.md) | Use kube-prometheus-stack and Loki |
 | [0013](adr/0013-run-postgresql-with-cloudnativepg.md) | Run PostgreSQL with CloudNativePG |
 | [0014](adr/0014-deliver-shortlink-by-image-digest.md) | Deliver shortlink by image digest |
+| [0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md) | Alert on the shortlink SLO burn rate |

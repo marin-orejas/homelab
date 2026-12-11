@@ -193,7 +193,7 @@ kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in th
 - k3s runs all control-plane parts in a single process, so the API server and kubelet targets carry the metrics of every part.
 - The chart's own targets for the scheduler, controller manager, kube-proxy and etcd are off, with their rules and dashboards.
 - Prometheus picks up every ServiceMonitor, PodMonitor and PrometheusRule in the cluster, not only the ones with the chart's `release` label.
-- Prometheus keeps 10 days of data, at most 8 GB, on a 10 GiB local-path volume.
+- Prometheus keeps 30 days of data, at most 8 GB, for the 30-day SLO window. local-path does not enforce the 10 GiB of its volume, so `retentionSize` is the real limit.
 - node-exporter reads the host through its network, processes and file system. Pod Security allows that only at `privileged`, so the `monitoring` namespace has that level.
 - Alertmanager sends each alert to a Telegram bot, with the bot token and chat ID as files from the SOPS Secret `alertmanager-telegram`. The bot is set up as [Setting up the phone alerts](procedures/setting-up-the-phone-alerts.md) says.
 - The Watchdog alert fires all the time on purpose. Alertmanager sends it every minute to the Healthchecks.io ping URL from the SOPS Secret `alertmanager-healthchecks`, and Healthchecks.io warns over Telegram after 6 minutes without a ping.
@@ -232,6 +232,7 @@ shortlink is my own URL shortener in Go, with its code and image build in the re
 - `/healthz` serves both probes and never checks the database. A database outage then shows as 5xx answers of the app, not as a pod that leaves the Service.
 - The app runs as UID 65532 with a read-only root file system and no service account token, because it needs no disk and no Kubernetes API.
 - Prometheus reads `/metrics` through a ServiceMonitor.
+- A PrometheusRule records the error ratio of shortlink and alerts when it burns the error budget too fast, see [ADR 0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md).
 - A default-deny NetworkPolicy blocks all traffic in the `shortlink` namespace, and k3s enforces it with its built-in policy controller.
 - The app takes traffic only from Traefik and Prometheus, and it reaches only DNS and its database.
 - The database takes traffic from the app, from the CloudNativePG operator on its status port and from Prometheus. It reaches only the API server, which its instance manager watches.
