@@ -1,10 +1,11 @@
 # Setting up the phone alerts
 
-This page creates the Telegram bot that Alertmanager uses to send alerts to the phone. Run it once, before the first sync of Alertmanager.
+This page creates the Telegram bot that Alertmanager uses to send alerts to the phone, and the Healthchecks.io check that warns when the cluster goes silent. Run it once, before the first sync of Alertmanager.
 
 ## Prerequisites
 
 - Telegram on the phone.
+- A Healthchecks.io account.
 - sops and the age key on the desktop, as [Encrypting a secret with SOPS](encrypting-a-secret-with-sops.md) says.
 
 ## Procedure
@@ -17,11 +18,23 @@ This page creates the Telegram bot that Alertmanager uses to send alerts to the 
 
    ```bash
    read -rs TELEGRAM_TOKEN
-   curl -s "https://api.telegram.org/bot${TELEGRAM_TOKEN}/getUpdates" | jq '.result[0].message.chat.id'
+   curl -s "https://api.telegram.org/bot${TELEGRAM_TOKEN}/getUpdates" | jq '{ok, description, ids: [.result[]? | (.message // .my_chat_member).chat.id] | unique}'
    unset TELEGRAM_TOKEN
    ```
 
-   The output is the chat ID, a positive number.
+   The output is similar to:
+
+   ```text
+   {
+     "ok": true,
+     "description": null,
+     "ids": [
+       <chat-id>
+     ]
+   }
+   ```
+
+   Here `<chat-id>` is the chat ID, a positive number. An empty list means that the bot has no message yet, so send it one and run `curl` again.
 
 4. Write the Secret in `kubernetes/infrastructure/monitoring/alertmanager-telegram.sops.yaml`:
 
@@ -37,12 +50,37 @@ This page creates the Telegram bot that Alertmanager uses to send alerts to the 
      chat-id: "<chat-id>"
    ```
 
-   Here `<token>` is the bot token from step 1, and `<chat-id>` is the number from step 3. The quotes keep the chat ID a string, which `stringData` needs.
+   Here `<token>` is the bot token from step 1. The quotes keep the chat ID a string, which `stringData` needs.
 
 5. Encrypt the values in place:
 
    ```bash
    sops --encrypt --in-place kubernetes/infrastructure/monitoring/alertmanager-telegram.sops.yaml
+   ```
+
+6. Add a check in Healthchecks.io with the period of 1 minute and the grace time of 5 minutes. Its page shows the ping URL.
+
+7. Add the Telegram integration in the Healthchecks.io project, and follow its steps in Telegram.
+
+8. Write the Secret in `kubernetes/infrastructure/monitoring/alertmanager-healthchecks.sops.yaml`:
+
+   ```yaml
+   ---
+   apiVersion: v1
+   kind: Secret
+   metadata:
+     name: alertmanager-healthchecks
+   type: Opaque
+   stringData:
+     ping-url: <ping-url>
+   ```
+
+   Here `<ping-url>` is the ping URL from step 6.
+
+9. Encrypt the values in place:
+
+   ```bash
+   sops --encrypt --in-place kubernetes/infrastructure/monitoring/alertmanager-healthchecks.sops.yaml
    ```
 
 ## Verification
@@ -57,7 +95,10 @@ This page creates the Telegram bot that Alertmanager uses to send alerts to the 
 
   The bot sends `TestAlert` to the phone within a minute, and a resolved message about 5 minutes later.
 
+- Open the check in Healthchecks.io. It shows `up`, with a ping every minute from the Watchdog alert.
+
 ## Additional resources
 
 - [Telegram Bot API](https://core.telegram.org/bots/api)
 - [Alertmanager configuration](https://prometheus.io/docs/alerting/latest/configuration/)
+- [Healthchecks.io documentation](https://healthchecks.io/docs/)

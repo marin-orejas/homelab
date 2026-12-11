@@ -196,7 +196,9 @@ kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in th
 - Prometheus keeps 10 days of data, at most 8 GB, on a 10 GiB local-path volume.
 - node-exporter reads the host through its network, processes and file system. Pod Security allows that only at `privileged`, so the `monitoring` namespace has that level.
 - Alertmanager sends each alert to a Telegram bot, with the bot token and chat ID as files from the SOPS Secret `alertmanager-telegram`. The bot is set up as [Setting up the phone alerts](procedures/setting-up-the-phone-alerts.md) says.
-- The Watchdog and InfoInhibitor alerts go to no receiver, because they fire on purpose and carry no problem.
+- The Watchdog alert fires all the time on purpose. Alertmanager sends it every minute to the Healthchecks.io ping URL from the SOPS Secret `alertmanager-healthchecks`, and Healthchecks.io warns over Telegram after 6 minutes without a ping.
+- Stopping the k3s service leaves the pods running, so the pings stop only with `k3s-killall.sh` or a NUC outage.
+- The InfoInhibitor alert goes to no receiver, because it only mutes info alerts.
 - Alertmanager keeps no volume, so a silence is lost at a restart.
 - Loki runs as a single process with no cache, gateway or canary. It keeps the logs of every pod for 7 days on a 10 GiB local-path volume.
 - Alloy reads the pod logs through the Kubernetes API, so it needs no host access. It labels each line with `namespace`, `pod` and `container`.
