@@ -24,6 +24,14 @@ This index lists every page in `docs/`, grouped by page type.
 | [Encrypting a secret with SOPS](procedures/encrypting-a-secret-with-sops.md) | Secret encrypted with age on the desktop, decrypted by KSOPS in Argo CD |
 | [Setting up OpenTofu on the desktop](procedures/setting-up-opentofu-on-the-desktop.md) | OpenTofu on the desktop, the R2 bucket for its encrypted state, and its 2 tokens |
 | [Setting up the tailnet](procedures/setting-up-the-tailnet.md) | Tailnet policy, OAuth client and its secret in SOPS, before the first Tailscale run |
+| [Setting up the phone alerts](procedures/setting-up-the-phone-alerts.md) | Telegram bot for Alertmanager and the Healthchecks.io check, with their secrets in SOPS |
+
+## Runbooks
+
+| Page | Content |
+|---|---|
+| [Lab heartbeat is missing](runbooks/lab-heartbeat-is-missing.md) | Healthchecks.io gets no ping from the Watchdog alert |
+| [shortlink burns its error budget](runbooks/shortlink-burns-its-error-budget.md) | Burn-rate alerts of the shortlink SLO |
 
 ## Decisions
 
@@ -43,3 +51,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0012](adr/0012-use-kube-prometheus-stack-and-loki.md) | Use kube-prometheus-stack and Loki |
 | [0013](adr/0013-run-postgresql-with-cloudnativepg.md) | Run PostgreSQL with CloudNativePG |
 | [0014](adr/0014-deliver-shortlink-by-image-digest.md) | Deliver shortlink by image digest |
+| [0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md) | Alert on the shortlink SLO burn rate |

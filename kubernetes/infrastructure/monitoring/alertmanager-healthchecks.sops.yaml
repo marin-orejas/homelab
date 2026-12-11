@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: alertmanager-healthchecks
+type: Opaque
+stringData:
+    ping-url: ENC[AES256_GCM,data:Ac1K18H14exOHa1g8P4ZbVzvUEKcUHdR9df7oJkR2c25JQcPYJGGZDAxwaV+HTQERCMVp1Ye1I4=,iv:qK9OYlTeqzzzuciTx1riGRFWsTd4rOWfFaYgvu9zHkQ=,tag:0puckqlIWNLe2RW61/gqTw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSByQzR6VDV5cmNrVTRpbEtz
+            UU9vc0RLOUtkVWt4N2hPVW92QzI1UFBPMGs0CjFEUzFFdkpZcWN4dDk1aVZJOUxQ
+            NjJkMkNlcHpwMXFkQ0xwVEgwQ0MvSzgKLS0tIE9OTk9WQlBmdGdjMnBvMG1tZXpM
+            aGJpMllaZUZnbWNRZ2Uzb3ZpVTJ1YTQKBQWTHeIWUYT0DyPdKPhOQC3xkHAYxfDU
+            gDxjBtoWu1tj4FpWRZcMkKGNqDvj5h4qJRKh07FdIrAcoEJnAhDlXQ==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age12rlgprp5fe7xm4kxtpzxz6p67ml4spqqq88343fcj0e2z69aks8q06hfq5
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-11T15:33:22Z"
+    mac: ENC[AES256_GCM,data:J/RJ3CL3psN/aIWgtZ3ULv+c/5cEx+JZdeO+EK0gLQjGB/SzpJVlQXku4VxPeHrPY9P37Um7fKtQ03D14gt0nx7n6X1xheNYwgTDYTzQl/OUEnQ3HxLhWsRH6/5i1oCrIK70C3ximyV3gzDQqoqcZvaIX2GpicIv2C23u3NDoQQ=,iv:egWRS9Abgtq/NBYOsOKID9FtVwm2LAarTvo0Ka6AFpU=,tag:H7Fmpky6cI2u72N77n5CWQ==,type:str]
+    version: 3.13.3

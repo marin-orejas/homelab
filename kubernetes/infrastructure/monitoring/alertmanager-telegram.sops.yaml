@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: alertmanager-telegram
+type: Opaque
+stringData:
+    bot-token: ENC[AES256_GCM,data:XKqbcAB2NgTkfqeYHBWz4EtpDgPGxv+LfqkgkYGydj6AfypULUmpg02sH6sGNA==,iv:GlCTCLA6ZNY3WGOy2qP14h0UJWZMQ8rZbTMfjHhL0ZE=,tag:HnUoc2Nb+yGn7xCl/TTUrA==,type:str]
+    chat-id: ENC[AES256_GCM,data:HMSXEvSlw7HkbA==,iv:kjFV+0oVzBiduRN6lj0KEXGaeHnIrz1fiz7Pafkk4d8=,tag:yR7FiY10UnTHVD5DTC0pfQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBFOHdrK0MyUGhJaGRkNU9n
+            Rk5oZjRJeWhsMEVXQXpZeWVTTWlsT25MNXh3Cjk4ME5aTUZESmpMQXh3bjJrNzNK
+            MjhpOHg0UnNUM0kvR1dVdmpBUG5YSU0KLS0tIHYvUjVFYnNJOHcrQmMwRHE3MTdY
+            ZDYybTVYMW5vNEl5ZHdWbkxqaGUwSzAKOGsz18CZOpgNRXUl6eTlOuPQ4SYexws2
+            UGDBumL3ZdBjXHp1COBDlI3aMC3xMqgSeADDYFoc9WAlIyyQU93x+Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age12rlgprp5fe7xm4kxtpzxz6p67ml4spqqq88343fcj0e2z69aks8q06hfq5
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-11T14:44:30Z"
+    mac: ENC[AES256_GCM,data:DRBn2b8fcAL/ptA3FYStf3XIApYQ+R52TjL3Vm91kGQQ48Wu8dcjo+fedI5krely/853tM2vJttW83lwQS+Cu/LRtKP2GGlgeMuskYZ3fBn0xhnVqGlcKztQdQwuShjbr+eym8XyEfvIHhI9cPy0cd3BaKx4bVjctkM9NXWILE4=,iv:ZhyUmGu1n09PN8mxafjwyeVc0wDbuNEhd9LDoxuxJ0Q=,tag:P/WtiUb27SVHHqGkcPRSdg==,type:str]
+    version: 3.13.3

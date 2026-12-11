@@ -54,11 +54,11 @@ flowchart LR
 |---|---|
 | Host | RHEL 10, Ansible |
 | Outside resources | OpenTofu, Cloudflare DNS, Cloudflare R2 |
-| Cluster | k3s |
-| Routing and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt |
-| Remote access | Tailscale |
-| Delivery | Argo CD |
+| Cluster and delivery | k3s, Argo CD |
+| Network and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt, Tailscale |
 | Secrets | SOPS, age, KSOPS |
+| Database | PostgreSQL, CloudNativePG |
+| Observability | Prometheus, Alertmanager, Grafana, Loki, Alloy, Healthchecks.io, Telegram |
 | CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint, kubeconform, argocd-diff-preview, Renovate |
 
 ## Project structure
@@ -80,7 +80,7 @@ flowchart LR
 | Repo security: dependency updates, workflow hardening and secret protection | done |
 | Cluster: k3s installed by Ansible and managed by Argo CD | done |
 | Platform: DNS as code, HTTPS names and remote access | done |
-| Delivery and observability: own app through CI and Argo CD, metrics, logs and phone alerts | planned |
+| Delivery and observability: own app through CI and Argo CD, metrics, logs and phone alerts | done |
 | Backup and recovery: off-site backups in AWS S3, a rebuild from an empty disk and the v2.0.0 release | planned |
 | Apps: self-hosted apps, one at a time | planned |
 

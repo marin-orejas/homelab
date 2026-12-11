@@ -129,6 +129,7 @@ Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcin
 - Ports 80 and 443 reach Traefik without a firewalld rule. ServiceLB forwards them to the pod with DNAT, and firewalld accepts such traffic with its default `StrictForwardPorts=no`.
 - kubectl on the desktop reaches only `nuc-rhel`, as [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) shows. On `staging-rhel`, `k3s kubectl` runs on the VM itself.
 - k3s runs on IPv4 only, because the home network gives no global IPv6 address.
+- The pods used about 3.8 GiB of the 30 GiB on `nuc-rhel` on 11 December 2026: `monitoring` 2.2 GiB, `argocd` 0.8 GiB, and each other namespace less than 0.4 GiB.
 
 ## k3s hardening
 
@@ -193,9 +194,13 @@ kube-prometheus-stack runs Prometheus, Grafana and the Prometheus Operator in th
 - k3s runs all control-plane parts in a single process, so the API server and kubelet targets carry the metrics of every part.
 - The chart's own targets for the scheduler, controller manager, kube-proxy and etcd are off, with their rules and dashboards.
 - Prometheus picks up every ServiceMonitor, PodMonitor and PrometheusRule in the cluster, not only the ones with the chart's `release` label.
-- Prometheus keeps 10 days of data, at most 8 GB, on a 10 GiB local-path volume.
+- Prometheus keeps 30 days of data, at most 8 GB, for the 30-day SLO window. local-path does not enforce the 10 GiB of its volume, so `retentionSize` is the real limit.
 - node-exporter reads the host through its network, processes and file system. Pod Security allows that only at `privileged`, so the `monitoring` namespace has that level.
-- Alertmanager is off until alerts have a receiver.
+- Alertmanager sends each alert to a Telegram bot, with the bot token and chat ID as files from the SOPS Secret `alertmanager-telegram`. The bot is set up as [Setting up the phone alerts](procedures/setting-up-the-phone-alerts.md) says.
+- The Watchdog alert fires all the time on purpose. Alertmanager sends it every minute to the Healthchecks.io ping URL from the SOPS Secret `alertmanager-healthchecks`, and Healthchecks.io warns over Telegram after 6 minutes without a ping.
+- Stopping the k3s service leaves the pods running, so the pings stop only with `k3s-killall.sh` or a NUC outage.
+- The InfoInhibitor alert goes to no receiver, because it only mutes info alerts.
+- Alertmanager keeps no volume, so a silence is lost at a restart.
 - Loki runs as a single process with no cache, gateway or canary. It keeps the logs of every pod for 7 days on a 10 GiB local-path volume.
 - Alloy reads the pod logs through the Kubernetes API, so it needs no host access. It labels each line with `namespace`, `pod` and `container`.
 - Grafana is at `https://grafana.lab.makilele.com`, with the admin login from the SOPS Secret `grafana-admin`. It keeps no state, so a change in its UI is lost at the next restart.
@@ -228,6 +233,7 @@ shortlink is my own URL shortener in Go, with its code and image build in the re
 - `/healthz` serves both probes and never checks the database. A database outage then shows as 5xx answers of the app, not as a pod that leaves the Service.
 - The app runs as UID 65532 with a read-only root file system and no service account token, because it needs no disk and no Kubernetes API.
 - Prometheus reads `/metrics` through a ServiceMonitor.
+- A PrometheusRule records the error ratio of shortlink and alerts when it burns the error budget too fast, see [ADR 0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md). The Grafana dashboard `shortlink SLO` shows the budget left and the burn rate.
 - A default-deny NetworkPolicy blocks all traffic in the `shortlink` namespace, and k3s enforces it with its built-in policy controller.
 - The app takes traffic only from Traefik and Prometheus, and it reaches only DNS and its database.
 - The database takes traffic from the app, from the CloudNativePG operator on its status port and from Prometheus. It reaches only the API server, which its instance manager watches.

@@ -9,6 +9,7 @@ configMapGenerator:
   - name: grafana-dashboards
     files:
       - dashboards/pod-logs.json
+      - dashboards/shortlink-slo.json
     options:
       disableNameSuffixHash: true
       labels:
