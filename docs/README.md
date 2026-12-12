@@ -22,9 +22,10 @@ This index lists every page in `docs/`, grouped by page type.
 | [Scanning k3s with kube-bench](procedures/scanning-k3s-with-kube-bench.md) | k3s CIS 1.11 scan with the JSON report on the desktop |
 | [Bootstrapping the cluster](procedures/bootstrapping-the-cluster.md) | Argo CD installed once with Helm, then managing itself from main |
 | [Encrypting a secret with SOPS](procedures/encrypting-a-secret-with-sops.md) | Secret encrypted with age on the desktop, decrypted by KSOPS in Argo CD |
-| [Setting up OpenTofu on the desktop](procedures/setting-up-opentofu-on-the-desktop.md) | OpenTofu on the desktop, the R2 bucket for its encrypted state, and its 2 tokens |
+| [Setting up OpenTofu on the desktop](procedures/setting-up-opentofu-on-the-desktop.md) | OpenTofu on the desktop, its Cloudflare token and the state passphrase |
 | [Setting up the tailnet](procedures/setting-up-the-tailnet.md) | Tailnet policy, OAuth client and its secret in SOPS, before the first Tailscale run |
 | [Setting up the phone alerts](procedures/setting-up-the-phone-alerts.md) | Telegram bot for Alertmanager and the Healthchecks.io check, with their secrets in SOPS |
+| [Setting up AWS for OpenTofu](procedures/setting-up-aws-for-opentofu.md) | AWS account, `aws login` on the desktop and the S3 bucket for the encrypted state |
 
 ## Runbooks
 
@@ -52,3 +53,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0013](adr/0013-run-postgresql-with-cloudnativepg.md) | Run PostgreSQL with CloudNativePG |
 | [0014](adr/0014-deliver-shortlink-by-image-digest.md) | Deliver shortlink by image digest |
 | [0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md) | Alert on the shortlink SLO burn rate |
+| [0016](adr/0016-keep-the-state-and-the-backups-in-aws-s3.md) | Keep the state and the backups in AWS S3 |

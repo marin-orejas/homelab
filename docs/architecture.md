@@ -5,7 +5,8 @@ This page shows the parts of the lab and how they connect. Ansible configures th
 ```mermaid
 flowchart LR
     main["GitHub: main"]
-    cloudflare["Cloudflare: DNS zone, R2 state bucket"]
+    cloudflare["Cloudflare: DNS zone"]
+    aws["AWS: S3 state bucket"]
     subgraph desktop["Fedora desktop"]
         ansible["Ansible"]
         kubectl["kubectl"]
@@ -32,6 +33,7 @@ flowchart LR
     main -- "kubernetes/" --> argocd
     argocd -- sync --> k3s_nuc
     tofu -- HTTPS --> cloudflare
+    tofu -- HTTPS --> aws
 ```
 
 ## Hosts
@@ -240,7 +242,7 @@ shortlink is my own URL shortener in Go, with its code and image build in the re
 
 ## Outside resources
 
-OpenTofu manages the Cloudflare DNS zone from the desktop, see [ADR 0009](adr/0009-manage-outside-resources-with-opentofu.md). Its state sits encrypted in its own R2 bucket, set up as [Setting up OpenTofu on the desktop](procedures/setting-up-opentofu-on-the-desktop.md) shows.
+OpenTofu manages the Cloudflare DNS zone from the desktop, see [ADR 0016](adr/0016-keep-the-state-and-the-backups-in-aws-s3.md). Its state sits encrypted in its own S3 bucket in AWS, set up as [Setting up AWS for OpenTofu](procedures/setting-up-aws-for-opentofu.md) shows.
 
 - Every name under the lab subdomain points to `192.168.1.10`, so the LAN needs no DNS server of its own. This works only because the router does not drop private addresses in public answers.
 - The domain sends no mail, so its records tell other mail servers to refuse mail that claims to come from it.

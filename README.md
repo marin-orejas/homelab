@@ -26,7 +26,8 @@ flowchart LR
         traefik["Traefik Gateway"]
         shortlink["shortlink, PostgreSQL"]
     end
-    cloudflare["Cloudflare: DNS zone, R2 state bucket"]
+    cloudflare["Cloudflare: DNS zone"]
+    aws["AWS: S3 state bucket"]
     lan["LAN client"] -- "HTTPS *.lab" --> traefik
     traefik --> argocd
     traefik --> shortlink
@@ -35,6 +36,7 @@ flowchart LR
     ansible -- SSH --> nuc
     kubectl -- HTTPS --> k3s_nuc
     tofu -- HTTPS --> cloudflare
+    tofu -- HTTPS --> aws
     main -- "kubernetes/" --> argocd
     argocd -- sync --> k3s_nuc
 ```
@@ -53,7 +55,7 @@ flowchart LR
 | Layer | Tools |
 |---|---|
 | Host | RHEL 10, Ansible |
-| Outside resources | OpenTofu, Cloudflare DNS, Cloudflare R2 |
+| Outside resources | OpenTofu, Cloudflare DNS, AWS S3 |
 | Cluster and delivery | k3s, Argo CD |
 | Network and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt, Tailscale |
 | Secrets | SOPS, age, KSOPS |
