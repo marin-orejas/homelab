@@ -3,3 +3,9 @@ variable "state_passphrase" {
   type        = string
   sensitive   = true
 }
+
+variable "budget_email" {
+  description = "E-mail address that gets the AWS budget alerts"
+  type        = string
+  sensitive   = true
+}

@@ -26,7 +26,8 @@ flowchart LR
         traefik["Traefik Gateway"]
         shortlink["shortlink, PostgreSQL"]
     end
-    cloudflare["Cloudflare: DNS zone, R2 state bucket"]
+    cloudflare["Cloudflare: DNS zone"]
+    aws["AWS: S3 state and backup buckets"]
     lan["LAN client"] -- "HTTPS *.lab" --> traefik
     traefik --> argocd
     traefik --> shortlink
@@ -35,6 +36,7 @@ flowchart LR
     ansible -- SSH --> nuc
     kubectl -- HTTPS --> k3s_nuc
     tofu -- HTTPS --> cloudflare
+    tofu -- HTTPS --> aws
     main -- "kubernetes/" --> argocd
     argocd -- sync --> k3s_nuc
 ```
@@ -53,7 +55,7 @@ flowchart LR
 | Layer | Tools |
 |---|---|
 | Host | RHEL 10, Ansible |
-| Outside resources | OpenTofu, Cloudflare DNS, Cloudflare R2 |
+| Outside resources | OpenTofu, Cloudflare DNS, AWS S3 |
 | Cluster and delivery | k3s, Argo CD |
 | Network and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt, Tailscale |
 | Secrets | SOPS, age, KSOPS |
@@ -69,7 +71,7 @@ flowchart LR
 | [`ansible/`](ansible/) | Host configuration and the k3s install, with inventories for the NUC and the staging VM |
 | [`docs/`](docs/) | Architecture, workflow, procedures and ADRs, listed in the [docs index](docs/README.md) |
 | [`kubernetes/`](kubernetes/) | Argo CD bootstrap, and a folder per Application that Argo CD syncs |
-| [`tofu/`](tofu/) | The Cloudflare DNS zone and its records, with the state backend |
+| [`tofu/`](tofu/) | The Cloudflare DNS zone, the AWS backup bucket with its IAM user, and the budget alarm |
 
 ## Roadmap
 

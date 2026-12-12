@@ -6,19 +6,18 @@ terraform {
       source  = "cloudflare/cloudflare"
       version = "5.30.0"
     }
+    aws = {
+      source  = "hashicorp/aws"
+      version = "6.75.0"
+    }
   }
 
   backend "s3" {
-    bucket                      = "homelab-tofu-state"
-    key                         = "homelab.tfstate"
-    region                      = "auto"
-    use_path_style              = true
-    use_lockfile                = true
-    skip_credentials_validation = true
-    skip_region_validation      = true
-    skip_requesting_account_id  = true
-    skip_metadata_api_check     = true
-    skip_s3_checksum            = true
+    bucket       = "makilele-homelab-tofu-state"
+    key          = "homelab.tfstate"
+    region       = "eu-north-1"
+    profile      = "homelab-tofu"
+    use_lockfile = true
   }
 
   encryption {
@@ -40,4 +39,9 @@ terraform {
       enforced = true
     }
   }
+}
+
+provider "aws" {
+  region  = "eu-north-1"
+  profile = "homelab-tofu"
 }

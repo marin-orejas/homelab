@@ -1,6 +1,6 @@
 # 0009: Manage outside resources with OpenTofu
 
-Status: accepted
+Status: superseded by 0016
 
 This record covers the resources outside the NUC: the DNS zone and the off-site backup bucket. It is added with the DNS zone in #77.
 
