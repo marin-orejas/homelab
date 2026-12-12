@@ -6,7 +6,7 @@ This page shows the parts of the lab and how they connect. Ansible configures th
 flowchart LR
     main["GitHub: main"]
     cloudflare["Cloudflare: DNS zone"]
-    aws["AWS: S3 state bucket"]
+    aws["AWS: S3 state and backup buckets"]
     subgraph desktop["Fedora desktop"]
         ansible["Ansible"]
         kubectl["kubectl"]
@@ -242,8 +242,10 @@ shortlink is my own URL shortener in Go, with its code and image build in the re
 
 ## Outside resources
 
-OpenTofu manages the Cloudflare DNS zone from the desktop, see [ADR 0016](adr/0016-keep-the-state-and-the-backups-in-aws-s3.md). Its state sits encrypted in its own S3 bucket in AWS, set up as [Setting up AWS for OpenTofu](procedures/setting-up-aws-for-opentofu.md) shows.
+OpenTofu manages the Cloudflare DNS zone and the AWS backup bucket from the desktop, see [ADR 0016](adr/0016-keep-the-state-and-the-backups-in-aws-s3.md). Its state sits encrypted in its own S3 bucket in AWS, set up as [Setting up AWS for OpenTofu](procedures/setting-up-aws-for-opentofu.md) shows.
 
 - Every name under the lab subdomain points to `192.168.1.10`, so the LAN needs no DNS server of its own. This works only because the router does not drop private addresses in public answers.
 - The domain sends no mail, so its records tell other mail servers to refuse mail that claims to come from it.
 - The zone has DNSSEC, so OpenTofu refuses to destroy it. A new zone would need a new DS record at the registrar.
+- The backup bucket keeps old object versions for a while, so an overwritten or deleted backup can still be restored.
+- A monthly AWS budget sends an e-mail before the cost grows. It counts the cost without the credits, so the warning comes before the credits run out.

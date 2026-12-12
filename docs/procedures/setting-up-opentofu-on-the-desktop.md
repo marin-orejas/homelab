@@ -43,9 +43,10 @@ This page installs OpenTofu and creates the Cloudflare token and the state passp
    ```bash
    CLOUDFLARE_API_TOKEN=<dns-token>
    TF_VAR_state_passphrase=<passphrase>
+   TF_VAR_budget_email=<e-mail>
    ```
 
-   `<dns-token>` comes from step 3 and `<passphrase>` from step 4.
+   `<dns-token>` comes from step 3, `<passphrase>` from step 4, and `<e-mail>` is the address for the AWS budget alerts.
 
 6. Load the environment file and initialise OpenTofu:
 
