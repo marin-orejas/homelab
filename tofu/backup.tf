@@ -69,3 +69,33 @@ resource "aws_budgets_budget" "monthly" {
     subscriber_email_addresses = [var.budget_email]
   }
 }
+
+resource "aws_iam_user" "backup" {
+  name = "homelab-backup"
+}
+
+data "aws_iam_policy_document" "backup" {
+  statement {
+    actions   = ["s3:ListBucket"]
+    resources = [aws_s3_bucket.backups.arn]
+  }
+
+  statement {
+    actions = [
+      "s3:PutObject",
+      "s3:GetObject",
+      "s3:AbortMultipartUpload",
+    ]
+    resources = ["${aws_s3_bucket.backups.arn}/*"]
+  }
+}
+
+resource "aws_iam_user_policy" "backup" {
+  name   = "write-backup-bucket"
+  user   = aws_iam_user.backup.name
+  policy = data.aws_iam_policy_document.backup.json
+}
+
+resource "aws_iam_access_key" "backup" {
+  user = aws_iam_user.backup.name
+}

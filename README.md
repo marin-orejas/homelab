@@ -71,7 +71,7 @@ flowchart LR
 | [`ansible/`](ansible/) | Host configuration and the k3s install, with inventories for the NUC and the staging VM |
 | [`docs/`](docs/) | Architecture, workflow, procedures and ADRs, listed in the [docs index](docs/README.md) |
 | [`kubernetes/`](kubernetes/) | Argo CD bootstrap, and a folder per Application that Argo CD syncs |
-| [`tofu/`](tofu/) | The Cloudflare DNS zone, the AWS backup bucket and the budget alarm |
+| [`tofu/`](tofu/) | The Cloudflare DNS zone, the AWS backup bucket with its IAM user, and the budget alarm |
 
 ## Roadmap
 

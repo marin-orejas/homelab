@@ -248,4 +248,5 @@ OpenTofu manages the Cloudflare DNS zone and the AWS backup bucket from the desk
 - The domain sends no mail, so its records tell other mail servers to refuse mail that claims to come from it.
 - The zone has DNSSEC, so OpenTofu refuses to destroy it. A new zone would need a new DS record at the registrar.
 - The backup bucket keeps old object versions for a while, so an overwritten or deleted backup can still be restored.
+- The backup bucket has its own IAM user for the cluster, which can only write, read and list that bucket. Without a delete right, a stolen key cannot erase the backups.
 - A monthly AWS budget sends an e-mail before the cost grows. It counts the cost without the credits, so the warning comes before the credits run out.
