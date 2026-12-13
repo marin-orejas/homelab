@@ -39,6 +39,17 @@ resource "aws_s3_bucket_lifecycle_configuration" "backups" {
       days_after_initiation = 7
     }
   }
+
+  rule {
+    id     = "expire-backup"
+    status = "Enabled"
+
+    filter {}
+
+    expiration {
+      days = 30
+    }
+  }
 }
 
 resource "aws_budgets_budget" "monthly" {
