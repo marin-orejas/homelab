@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: shortlink-backup-s3
+type: Opaque
+stringData:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:5YC7VQF6xPBkCWndkrBb5/BU7n0=,iv:sYLqJbELR3uX0F9E7dqMxLtMsTzD3oJ7RCHtfv8W+UA=,tag:tlkIVMhmbDYcAJMLBEjyyQ==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:xhZo51gEwPuJIlOwtLgVUUtMdOk+RD7+v2VONUqSUsCKs2TjHq1YWg==,iv:oye7wT3q+WcwgFmwJLlKu4MrsAc1OEJ6DrvM/eFgp1E=,tag:8QR41jnMVUBhGeQ4cgr1oA==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzSE8za3ZGSk5nRlV1Smkw
+            MkVLa2NNZkhjOUFTN3RGa2FyRld5T3UzMEd3ClBkbmtqWXhVOHFtcEJ1RXcyOHls
+            dnN1djV6QUl2d2w1bW43OU9jRlFyNWsKLS0tIFI0RDh4bVVuZTBIZUQySkJQYU0r
+            bXVHMEFCZHlhTE5WS1ZDcGQzYW54eEUK+0gaJyI835kOqjPUdfJyDgfrGqT3qkhy
+            QIKapgSGKbxYq1bWYoYbYELBoHE3ekdMGzOQtl1dCbCfcmvtjPUMKg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age12rlgprp5fe7xm4kxtpzxz6p67ml4spqqq88343fcj0e2z69aks8q06hfq5
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-13T18:13:12Z"
+    mac: ENC[AES256_GCM,data:cAJedIe7UxF7HRi2Vni4nZoaPcDg/TJGoQ/yYDjUYXau2FNA/7HE5CdsAouMQVhSvZUakn7R5eIBcO4pqSipEsDRpNZ9vl9tif+k0FCK6An2/RBqW9nHDvgWrMAej6/dQTL1SzG38BjFvUCsmRmcKT6Wj0sn+pVq0SOkwvzgGU8=,iv:9d/2MFWGdLS5Qm6thC7br+OQmHxIOec1R6FD3kQwHlI=,tag:EPOvSA/g0gzSVhcSx4hv8w==,type:str]
+    version: 3.13.3
