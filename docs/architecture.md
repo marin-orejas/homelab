@@ -218,6 +218,8 @@ The CloudNativePG operator runs PostgreSQL for the apps, see [ADR 0013](adr/0013
 - The `Cluster` CRD is larger than the 262 KB limit of a client-side apply, so the app syncs with server-side apply.
 - Prometheus reads the operator metrics through the PodMonitor of the chart.
 - Grafana loads the CloudNativePG dashboard of the chart from a ConfigMap in `cnpg-system`.
+- The Barman Cloud Plugin runs next to the operator in `cnpg-system`, see [ADR 0017](adr/0017-back-up-postgresql-with-the-barman-cloud-plugin.md). It gets the TLS certificates for its gRPC link with the operator from cert-manager.
+- Each database sends its WAL and a daily base backup to the backup bucket through its own `ObjectStore`. The IAM key for the bucket sits in a SOPS Secret next to it.
 - Each app keeps its `Cluster` and PodMonitor in its folder under `kubernetes/apps/`, so the database comes and goes with the app.
 - A cluster runs a single instance, because a second one on the same node adds no protection from a node failure.
 - The image is a `minimal` one pinned by digest, because the `system` images are deprecated.
@@ -238,7 +240,8 @@ shortlink is my own URL shortener in Go, with its code and image build in the re
 - A PrometheusRule records the error ratio of shortlink and alerts when it burns the error budget too fast, see [ADR 0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md). The Grafana dashboard `shortlink SLO` shows the budget left and the burn rate.
 - A default-deny NetworkPolicy blocks all traffic in the `shortlink` namespace, and k3s enforces it with its built-in policy controller.
 - The app takes traffic only from Traefik and Prometheus, and it reaches only DNS and its database.
-- The database takes traffic from the app, from the CloudNativePG operator on its status port and from Prometheus. It reaches only the API server, which its instance manager watches.
+- Every database cluster in the namespace, a restored one too, takes traffic from the app, from the CloudNativePG operator on its status port and from Prometheus. It reaches the API server, DNS and AWS S3.
+- AWS S3 has no fixed addresses and a NetworkPolicy cannot match a host name, so a database may reach any public address on port 443.
 
 ## Outside resources
 
@@ -247,6 +250,6 @@ OpenTofu manages the Cloudflare DNS zone and the AWS backup bucket from the desk
 - Every name under the lab subdomain points to `192.168.1.10`, so the LAN needs no DNS server of its own. This works only because the router does not drop private addresses in public answers.
 - The domain sends no mail, so its records tell other mail servers to refuse mail that claims to come from it.
 - The zone has DNSSEC, so OpenTofu refuses to destroy it. A new zone would need a new DS record at the registrar.
-- The backup bucket keeps old object versions for a while, so an overwritten or deleted backup can still be restored.
+- Backups in the bucket expire after 30 days, so the bucket stops growing. Their old versions stay 30 days longer, so an overwritten or deleted backup can still be restored.
 - The backup bucket has its own IAM user for the cluster, which can only write, read and list that bucket. Without a delete right, a stolen key cannot erase the backups.
 - A monthly AWS budget sends an e-mail before the cost grows. It counts the cost without the credits, so the warning comes before the credits run out.

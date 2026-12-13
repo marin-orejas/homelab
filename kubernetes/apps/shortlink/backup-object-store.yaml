@@ -1,0 +1,23 @@
+---
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: shortlink-backup
+spec:
+  configuration:
+    destinationPath: s3://makilele-homelab-backup/shortlink
+    s3Credentials:
+      accessKeyId:
+        name: shortlink-backup-s3
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: shortlink-backup-s3
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip
+  instanceSidecarConfiguration:
+    env:
+      - name: AWS_DEFAULT_REGION
+        value: eu-north-1

@@ -26,6 +26,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Setting up the tailnet](procedures/setting-up-the-tailnet.md) | Tailnet policy, OAuth client and its secret in SOPS, before the first Tailscale run |
 | [Setting up the phone alerts](procedures/setting-up-the-phone-alerts.md) | Telegram bot for Alertmanager and the Healthchecks.io check, with their secrets in SOPS |
 | [Setting up AWS for OpenTofu](procedures/setting-up-aws-for-opentofu.md) | AWS account, `aws login` on the desktop and the S3 bucket for the encrypted state |
+| [Restoring the shortlink database from AWS S3](procedures/restoring-the-shortlink-database-from-aws-s3.md) | Restore drill into a second cluster, with a row check against the running one |
 
 ## Runbooks
 
@@ -33,6 +34,7 @@ This index lists every page in `docs/`, grouped by page type.
 |---|---|
 | [Lab heartbeat is missing](runbooks/lab-heartbeat-is-missing.md) | Healthchecks.io gets no ping from the Watchdog alert |
 | [shortlink burns its error budget](runbooks/shortlink-burns-its-error-budget.md) | Burn-rate alerts of the shortlink SLO |
+| [shortlink database cannot archive its WAL](runbooks/shortlink-database-cannot-archive-its-wal.md) | WAL archive alert of the shortlink database |
 
 ## Decisions
 
@@ -54,3 +56,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0014](adr/0014-deliver-shortlink-by-image-digest.md) | Deliver shortlink by image digest |
 | [0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md) | Alert on the shortlink SLO burn rate |
 | [0016](adr/0016-keep-the-state-and-the-backups-in-aws-s3.md) | Keep the state and the backups in AWS S3 |
+| [0017](adr/0017-back-up-postgresql-with-the-barman-cloud-plugin.md) | Back up PostgreSQL with the Barman Cloud Plugin |

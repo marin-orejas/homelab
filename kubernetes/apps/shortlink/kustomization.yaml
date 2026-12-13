@@ -3,12 +3,17 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - database.yaml
+  - backup-object-store.yaml
+  - backup-schedule.yaml
   - pod-monitor.yaml
   - deployment.yaml
   - service.yaml
   - http-route.yaml
   - service-monitor.yaml
   - slo-rules.yaml
+  - backup-rules.yaml
   - default-deny.yaml
   - app-network-policy.yaml
   - database-network-policy.yaml
+generators:
+  - secret-generator.yaml

@@ -1,0 +1,19 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: shortlink-db-backup
+spec:
+  groups:
+    - name: shortlink-db-backup
+      rules:
+        - alert: ShortlinkWALArchiveFailing
+          expr: |
+            cnpg_pg_stat_archiver_last_failed_time{namespace="shortlink"} >
+            cnpg_pg_stat_archiver_last_archived_time{namespace="shortlink"}
+          for: 5m
+          labels:
+            severity: critical
+          annotations:
+            summary: The shortlink database cannot send its WAL to AWS S3.
+            runbook_url: https://github.com/marin-orejas/homelab/blob/main/docs/runbooks/shortlink-database-cannot-archive-its-wal.md
