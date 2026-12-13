@@ -59,7 +59,7 @@ flowchart LR
 | Cluster and delivery | k3s, Argo CD |
 | Network and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt, Tailscale |
 | Secrets | SOPS, age, KSOPS |
-| Database | PostgreSQL, CloudNativePG |
+| Database | PostgreSQL, CloudNativePG, Barman Cloud Plugin |
 | Observability | Prometheus, Alertmanager, Grafana, Loki, Alloy, Healthchecks.io, Telegram |
 | CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint, kubeconform, argocd-diff-preview, Renovate |
 
