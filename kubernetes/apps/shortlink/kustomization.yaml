@@ -11,6 +11,7 @@ resources:
   - http-route.yaml
   - service-monitor.yaml
   - slo-rules.yaml
+  - backup-rules.yaml
   - default-deny.yaml
   - app-network-policy.yaml
   - database-network-policy.yaml
