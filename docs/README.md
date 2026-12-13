@@ -54,3 +54,4 @@ This index lists every page in `docs/`, grouped by page type.
 | [0014](adr/0014-deliver-shortlink-by-image-digest.md) | Deliver shortlink by image digest |
 | [0015](adr/0015-alert-on-the-shortlink-slo-burn-rate.md) | Alert on the shortlink SLO burn rate |
 | [0016](adr/0016-keep-the-state-and-the-backups-in-aws-s3.md) | Keep the state and the backups in AWS S3 |
+| [0017](adr/0017-back-up-postgresql-with-the-barman-cloud-plugin.md) | Back up PostgreSQL with the Barman Cloud Plugin |
