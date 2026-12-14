@@ -132,6 +132,7 @@ Each host runs a single-node k3s cluster on embedded etcd, with SELinux enforcin
 - Ports 80 and 443 reach Traefik without a firewalld rule. ServiceLB forwards them to the pod with DNAT, and firewalld accepts such traffic with its default `StrictForwardPorts=no`.
 - kubectl on the desktop reaches only `nuc-rhel`, as [Accessing the cluster from the desktop](procedures/accessing-the-cluster-from-the-desktop.md) shows. On `staging-rhel`, `k3s kubectl` runs on the VM itself.
 - k3s runs on IPv4 only, because the home network gives no global IPv6 address.
+- The role raises the inotify limits per user to the values the [kind known issues](https://kind.sigs.k8s.io/docs/user/known-issues/#pod-errors-due-to-too-many-open-files) advise. RHEL allows 128 instances, and `nuc-rhel` ran out of them on 14 December 2026.
 - The pods used about 3.8 GiB of the 30 GiB on `nuc-rhel` on 11 December 2026: `monitoring` 2.2 GiB, `argocd` 0.8 GiB, and each other namespace less than 0.4 GiB.
 
 ## k3s hardening

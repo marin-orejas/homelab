@@ -18,6 +18,16 @@
     - { name: kernel.panic, value: "10" }
     - { name: kernel.panic_on_oops, value: "1" }
 
+- name: Raise the inotify limits for the pods and systemd
+  ansible.posix.sysctl:
+    name: "{{ item.name }}"
+    value: "{{ item.value }}"
+    sysctl_file: /etc/sysctl.d/90-inotify.conf
+    sysctl_set: true
+  loop:
+    - { name: fs.inotify.max_user_instances, value: "512" }
+    - { name: fs.inotify.max_user_watches, value: "524288" }
+
 - name: Trust the Rancher testing key that signs k3s-selinux
   ansible.builtin.rpm_key:
     key: "{{ k3s_selinux_key_url }}"
