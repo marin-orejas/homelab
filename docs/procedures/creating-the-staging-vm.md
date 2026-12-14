@@ -4,7 +4,7 @@ The staging VM `staging-rhel` runs every host role before the NUC does. This pag
 
 ## Prerequisites
 
-- A Fedora desktop with hardware virtualization, 4 GiB of free RAM and 30 GiB of free disk.
+- A Fedora desktop with hardware virtualization, 4 GiB of free RAM and 40 GiB of free disk.
 - A Red Hat account that can download and register RHEL.
 
 ## Procedure
@@ -98,7 +98,13 @@ The staging VM `staging-rhel` runs every host role before the NUC does. This pag
     sudo qemu-img resize /var/lib/libvirt/images/staging-rhel.qcow2 30G
     ```
 
-15. Create and start the VM with 2 vCPU, 4 GiB RAM, UEFI with Secure Boot and the default NAT network:
+15. Create a 10 GiB data disk for the k3s volumes:
+
+    ```bash
+    sudo qemu-img create -f qcow2 /var/lib/libvirt/images/staging-rhel-data.qcow2 10G
+    ```
+
+16. Create and start the VM with 2 vCPU, 4 GiB RAM, a data disk, UEFI with Secure Boot and the default NAT network:
 
     ```bash
     virt-install \
@@ -109,19 +115,20 @@ The staging VM `staging-rhel` runs every host role before the NUC does. This pag
       --boot uefi \
       --import \
       --disk /var/lib/libvirt/images/staging-rhel.qcow2 \
+      --disk /var/lib/libvirt/images/staging-rhel-data.qcow2 \
       --network network=default \
       --cloud-init user-data=$HOME/vms/staging-rhel/user-data.yaml,meta-data=$HOME/vms/staging-rhel/meta-data.yaml \
       --graphics none \
       --noautoconsole
     ```
 
-16. Show the address of the VM. It appears about 30 s after the start:
+17. Show the address of the VM. It appears about 30 s after the start:
 
     ```bash
     virsh domifaddr staging-rhel
     ```
 
-17. Add the VM to `~/.ssh/config`:
+18. Add the VM to `~/.ssh/config`:
 
     ```text
     Host staging-rhel
@@ -133,19 +140,19 @@ The staging VM `staging-rhel` runs every host role before the NUC does. This pag
 
     `<ip>` is the address from `virsh domifaddr` without the `/24`.
 
-18. Register the VM with Red Hat. `rhc` asks for the Red Hat login:
+19. Register the VM with Red Hat. `rhc` asks for the Red Hat login:
 
     ```bash
     ssh -t staging-rhel sudo rhc connect
     ```
 
-19. Update the system:
+20. Update the system:
 
     ```bash
     ssh -t staging-rhel sudo dnf update
     ```
 
-20. Restart the VM, so it boots the new kernel:
+21. Restart the VM, so it boots the new kernel:
 
     ```bash
     ssh -t staging-rhel sudo reboot
