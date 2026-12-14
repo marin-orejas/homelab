@@ -177,6 +177,7 @@ The bundled Traefik routes every name under the lab subdomain through a single G
 - The Gateway ends TLS with the wildcard certificate. An HTTPRoute from any namespace may attach to its HTTPS listener.
 - HTTP answers every request with a redirect to HTTPS.
 - A HelmChartConfig turns on the Gateway API provider of Traefik and turns off the default Gateway of its chart.
+- A second HelmChartConfig turns off `forceConflicts` for the bundled `gateway-api-crd` chart. With it on, the chart upgrade in k3s 1.37.3 fails every few seconds, see [k3s issue 15100](https://github.com/k3s-io/k3s/issues/15100).
 - The Argo CD server runs without TLS, because the Gateway ends it.
 
 ## Remote access
