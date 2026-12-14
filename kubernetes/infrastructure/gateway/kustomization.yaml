@@ -5,6 +5,7 @@ resources:
   - cluster-issuer.yaml
   - certificate.yaml
   - traefik-config.yaml
+  - gateway-api-crd-config.yaml
   - gateway.yaml
   - https-redirect.yaml
 generators:
