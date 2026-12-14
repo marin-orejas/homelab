@@ -76,6 +76,7 @@ The role `ansible-lockdown/RHEL10-CIS` applies the Level 1 Server rules of the C
 - sshd ends a session after a single missed keepalive, because the scan accepts only `ClientAliveCountMax 1`.
 - The umask is `027`, not the role default `0027`, because the scan reads only the first 3 digits.
 - RHEL sets umask `022` in `/etc/bashrc` for shells that start with umask 0. The scan fails that line, so `cis.yml` changes it to `027`.
+- Rule 7.1.12 only reports files without a known owner and skips the volumes in `/var/lib/rancher/k3s/storage/`. The role default gives such files to root, which locked PostgreSQL out of its data on 14 December 2026.
 
 These rules are off:
 
@@ -112,7 +113,7 @@ These rules still fail after stage 2:
 | 6.2.2.1.3 | `service_systemd-journal-upload_enabled` | No log server exists to receive the journal |
 | 6.2.3.4 | `rsyslog_filecreatemode` | Logs go through journald, so the role skips the rsyslog rules |
 | 7.1.11 | `dir_perms_world_writable_sticky_bits`, `file_permissions_unauthorized_world_writable` | Rule off, see [CIS hardening](#cis-hardening) |
-| 7.1.12 | `no_files_or_dirs_ungroupowned`, `no_files_or_dirs_unowned_by_user` | Files in the container image layers under `/var/lib/rancher/k3s/agent/containerd/` keep the user and group IDs of their images, and only the role skips that path |
+| 7.1.12 | `no_files_or_dirs_ungroupowned`, `no_files_or_dirs_unowned_by_user` | Files in the container image layers under `/var/lib/rancher/k3s/agent/containerd/` and in the volumes under `/var/lib/rancher/k3s/storage/` keep the user and group IDs of their images and pods, and only `cis.yml` skips these paths |
 | 7.2.9 | `file_permission_user_init_files` | The benchmark allows mode 644 for dot files in home folders, and the scan wants 740 or less |
 
 kube-bench v0.17.0 measured both hosts against the benchmark `k3s-cis-1.11` on 2 December 2026, with 82 checks passed and none failed. The 36 warnings are manual checks that kube-bench cannot score, such as RBAC and NetworkPolicy reviews. [Scanning k3s with kube-bench](procedures/scanning-k3s-with-kube-bench.md) shows how to run the scan.

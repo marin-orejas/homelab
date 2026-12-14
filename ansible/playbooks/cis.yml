@@ -21,6 +21,12 @@
         rhel10cis_rule_6_2_2_3: false
         rhel10cis_rule_6_2_2_4: false
         rhel10cis_rule_7_1_11: false
+        rhel10cis_ownership_adjust: false
+        rhel10cis_exclude_unowned_search_path: >-
+          \( ! -path "/run/user/*" -a ! -path "/proc/*" -a ! -path "*/containerd/*"
+          -a ! -path "*/kubelet/pods/*" -a ! -path "*/kubelet/plugins/*"
+          -a ! -path "/sys/fs/cgroup/memory/*" -a ! -path "/var/*/private/*"
+          -a ! -path "/var/lib/rancher/k3s/storage/*" \)
         rhel10cis_auditd_max_log_file_action: rotate
         rhel10cis_authselect_custom_profile_name: cis
         rhel10cis_authselect_default_profile_to_copy: local --symlink-meta
