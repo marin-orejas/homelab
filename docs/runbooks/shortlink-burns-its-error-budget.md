@@ -12,45 +12,49 @@ Some or all short links do not redirect, and new links fail to save.
 
 ## Diagnosis
 
-1. Show the app and database pods:
+1. Show the pods. A pod that is not ready points to the pod, and `kubectl -n shortlink describe pod <pod>` shows why:
 
    ```bash
    kubectl -n shortlink get pods
    ```
 
-2. Show the state of the database cluster:
+2. Show the errors from the last hour. An error that names the connection points to the database or the network:
 
    ```bash
-   kubectl -n shortlink get cluster shortlink-db
+   kubectl -n shortlink logs deployment/shortlink --since=1h | grep '"level":"ERROR"'
    ```
 
-   The output is similar to:
-
-   ```text
-   NAME           AGE   INSTANCES   READY   STATUS                     PRIMARY
-   shortlink-db   2d    1           1       Cluster in healthy state   shortlink-db-1
-   ```
-
-3. Show the errors that the app logged in the last 15 minutes:
+3. Show the last changes. A change from just before the first error is the likely cause:
 
    ```bash
-   kubectl -n shortlink logs deployment/shortlink --since=15m | grep '"level":"ERROR"'
+   git fetch
+   git log -5 --format='%h %ci %s' origin/main -- kubernetes/apps/shortlink
    ```
 
 ## Mitigation
 
-1. Show the events of the database cluster when it is not healthy, and fix the cause they name:
+- A pod is not ready: delete it, and Kubernetes starts a new one. The database keeps its data:
 
-   ```bash
-   kubectl -n shortlink describe cluster shortlink-db
-   ```
+  ```bash
+  kubectl -n shortlink delete pod <pod>
+  ```
 
-2. Revert the last Renovate digest pull request when the errors started with its image, as [ADR 0014](../adr/0014-deliver-shortlink-by-image-digest.md) says.
+- A change broke it: revert its commit on a branch and open a pull request. Argo CD undoes a fix made with kubectl:
+
+  ```bash
+  git switch -c fix/shortlink-revert origin/main
+  git revert --no-edit <commit>
+  ```
+
+Here `<pod>` and `<commit>` come from the output of the diagnosis.
 
 ## Verification
 
-- Show the error ratio of the last 5 minutes. It is `0` when no request fails:
+- Show the active shortlink alerts. An empty list means that the problem is fixed:
 
   ```bash
-  kubectl get --raw '/api/v1/namespaces/monitoring/services/kube-prometheus-stack-prometheus:http-web/proxy/api/v1/query?query=shortlink:http_errors:ratio_rate5m' | jq -r '.data.result[0].value[1]'
+  kubectl -n monitoring exec alertmanager-kube-prometheus-stack-alertmanager-0 -c alertmanager -- \
+    amtool alert query 'alertname=~"Shortlink.*"' --alertmanager.url=http://localhost:9093
   ```
+
+  The slow alert needs up to 30 minutes without errors to clear.
