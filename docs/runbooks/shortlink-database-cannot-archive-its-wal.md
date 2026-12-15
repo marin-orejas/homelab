@@ -4,63 +4,61 @@ This runbook applies to the `ShortlinkWALArchiveFailing` alert.
 
 ## Meaning
 
-The last attempt to send a WAL file of `shortlink-db` to AWS S3 failed, and no attempt since then succeeded. PostgreSQL keeps the WAL files on its volume and tries again every minute.
+The database cannot send its WAL files to AWS S3. It keeps them on the data disk and tries again every minute.
 
 ## Impact
 
-- A restore from the bucket reaches only the last archived WAL file, so the changes after it exist only on the NUC.
-- The WAL files pile up on the database volume, and a full volume stops the database.
+shortlink still works, but a restore loses every change made since the last archived WAL file. The kept files fill the data disk until the archive works again.
 
 ## Diagnosis
 
-1. Show the archiving condition of the cluster:
-
-   ```bash
-   kubectl -n shortlink get cluster shortlink-db -o jsonpath='{.status.conditions[?(@.type=="ContinuousArchiving")]}'
-   ```
-
-   The reason `ContinuousArchivingFailing` confirms the alert, and the message names the failed WAL file.
-
-2. Show the errors of the Barman Cloud sidecar from the last 15 minutes:
+1. Show the errors from the last 15 minutes. `AccessDenied` or `InvalidAccessKeyId` points to AWS, and a timeout points to the network:
 
    ```bash
    kubectl -n shortlink logs shortlink-db-1 -c plugin-barman-cloud --since=15m | grep -i error
    ```
 
-   `AccessDenied` points to the IAM policy or the key, and a timeout points to the network.
-
-3. Show the IAM policy of the backup user:
+2. Show the last changes. A change from just before the first error is the likely cause:
 
    ```bash
-   aws iam get-user-policy --user-name homelab-backup --policy-name write-backup-bucket --profile homelab
-   ```
-
-   `NoSuchEntity` means the policy is gone.
-
-4. Show the free space on the database volume:
-
-   ```bash
-   kubectl -n shortlink exec shortlink-db-1 -c postgres -- df -h /var/lib/postgresql/data
+   git fetch
+   git log -5 --format='%h %ci %s' origin/main -- kubernetes/apps/shortlink tofu
    ```
 
 ## Mitigation
 
-1. Restore the IAM policy and the key of the backup user from Git:
+- AWS refuses the key: restore the user, its policy and its key from Git. OpenTofu shows the changes and asks before it makes them:
 
-   ```bash
-   tofu -chdir=tofu apply
-   ```
+  ```bash
+  aws login --profile homelab
+  set -a && . ~/.config/homelab/tofu.env && set +a
+  tofu -chdir=tofu apply
+  ```
 
-2. Replace the `shortlink-backup-s3` Secret as [Encrypting a secret with SOPS](../procedures/encrypting-a-secret-with-sops.md) shows, if OpenTofu replaced the key in the previous step.
+- OpenTofu made a new key: copy both outputs into the Secret, and merge the change:
 
-3. Check that the database NetworkPolicy still lets the database reach port 443, if the log shows a timeout.
+  ```bash
+  tofu -chdir=tofu output -raw backup_access_key_id
+  tofu -chdir=tofu output -raw backup_secret_access_key
+  sops edit kubernetes/apps/shortlink/backup-s3.sops.yaml
+  ```
+
+- The network fails: check the internet link of the NUC first.
+
+- A change broke it: revert its commit on a branch and open a pull request. Argo CD undoes a fix made with kubectl:
+
+  ```bash
+  git switch -c fix/shortlink-revert origin/main
+  git revert --no-edit <commit>
+  ```
+
+Here `<commit>` comes from the output of the diagnosis.
 
 ## Verification
 
-- Show the archiving condition again:
+- Show the active shortlink alerts. An empty list means that the problem is fixed:
 
   ```bash
-  kubectl -n shortlink get cluster shortlink-db -o jsonpath='{.status.conditions[?(@.type=="ContinuousArchiving")].status}'
+  kubectl -n monitoring exec alertmanager-kube-prometheus-stack-alertmanager-0 -c alertmanager -- \
+    amtool alert query 'alertname=~"Shortlink.*"' --alertmanager.url=http://localhost:9093
   ```
-
-  The output `True` means the WAL archive works again, and the alert resolves within 5 minutes.

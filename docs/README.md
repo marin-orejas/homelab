@@ -33,7 +33,6 @@ This index lists every page in `docs/`, grouped by page type.
 
 | Page | Content |
 |---|---|
-| [Lab heartbeat is missing](runbooks/lab-heartbeat-is-missing.md) | Healthchecks.io gets no ping from the Watchdog alert |
 | [shortlink burns its error budget](runbooks/shortlink-burns-its-error-budget.md) | Burn-rate alerts of the shortlink SLO |
 | [shortlink database cannot archive its WAL](runbooks/shortlink-database-cannot-archive-its-wal.md) | WAL archive alert of the shortlink database |
 

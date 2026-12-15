@@ -41,6 +41,7 @@ spec:
             severity: critical
           annotations:
             summary: shortlink spends its 30-day error budget 14.4 times too fast.
+            description: "{{ $value | humanizePercentage }} of the requests failed in the last hour."
             runbook_url: https://github.com/marin-orejas/homelab/blob/main/docs/runbooks/shortlink-burns-its-error-budget.md
         - alert: ShortlinkErrorBudgetBurnSlow
           expr: |
@@ -51,4 +52,5 @@ spec:
             severity: warning
           annotations:
             summary: shortlink spends its 30-day error budget 6 times too fast.
+            description: "{{ $value | humanizePercentage }} of the requests failed in the last 6 hours."
             runbook_url: https://github.com/marin-orejas/homelab/blob/main/docs/runbooks/shortlink-burns-its-error-budget.md

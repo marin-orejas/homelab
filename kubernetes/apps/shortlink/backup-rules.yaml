@@ -16,4 +16,5 @@ spec:
             severity: critical
           annotations:
             summary: The shortlink database cannot send its WAL to AWS S3.
+            description: A restore loses every change made since the last archived WAL file.
             runbook_url: https://github.com/marin-orejas/homelab/blob/main/docs/runbooks/shortlink-database-cannot-archive-its-wal.md
