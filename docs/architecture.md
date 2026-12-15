@@ -43,6 +43,7 @@ flowchart LR
 | Machine | NUC | KVM VM on the desktop, 2 vCPU, 4 GiB RAM |
 | OS | RHEL 10 | RHEL 10 |
 | Network | Wi-Fi, static address `192.168.1.10` | libvirt NAT network `default`, DHCP |
+| Cluster data | Kingston A400 240 GB SATA SSD, XFS on `/var/lib/rancher/k3s/storage` | 10 GiB virtual disk, XFS on the same path |
 
 Every host change runs on `staging-rhel` first, then on `nuc-rhel`, as [Running the host playbooks](procedures/running-the-host-playbooks.md) shows. The hand steps before Ansible are in [Installing RHEL on the NUC](procedures/installing-rhel-on-the-nuc.md) and [Creating the staging VM](procedures/creating-the-staging-vm.md).
 

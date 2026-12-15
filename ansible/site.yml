@@ -5,6 +5,9 @@
 - name: Harden the host with CIS
   ansible.builtin.import_playbook: playbooks/cis.yml
 
+- name: Mount the cluster data disk
+  ansible.builtin.import_playbook: playbooks/storage.yml
+
 - name: Install k3s
   ansible.builtin.import_playbook: playbooks/k3s.yml
 
