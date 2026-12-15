@@ -27,6 +27,7 @@ This index lists every page in `docs/`, grouped by page type.
 | [Setting up the phone alerts](procedures/setting-up-the-phone-alerts.md) | Telegram bot for Alertmanager and the Healthchecks.io check, with their secrets in SOPS |
 | [Setting up AWS for OpenTofu](procedures/setting-up-aws-for-opentofu.md) | AWS account, `aws login` on the desktop and the S3 bucket for the encrypted state |
 | [Restoring the shortlink database from AWS S3](procedures/restoring-the-shortlink-database-from-aws-s3.md) | Restore drill into a second cluster, with a row check against the running one |
+| [Moving the cluster data to its own disk](procedures/moving-the-cluster-data-to-its-own-disk.md) | k3s volumes copied from the system disk to the data disk, with owners and labels kept |
 
 ## Runbooks
 
