@@ -8,11 +8,6 @@ data "cloudflare_zone" "main" {
   }
 }
 
-import {
-  to = cloudflare_zone.main
-  id = data.cloudflare_zone.main.id
-}
-
 resource "cloudflare_zone" "main" {
   account = {
     id = data.cloudflare_zone.main.account.id
