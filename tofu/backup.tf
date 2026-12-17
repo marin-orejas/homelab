@@ -1,5 +1,5 @@
 resource "aws_s3_bucket" "backups" {
-  bucket = "makilele-homelab-backup"
+  bucket = "makilele-homelab-backups"
 
   lifecycle {
     prevent_destroy = true
