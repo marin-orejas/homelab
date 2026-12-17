@@ -5,7 +5,7 @@ metadata:
 type: Opaque
 stringData:
     admin-user: ENC[AES256_GCM,data:iTMVO1E=,iv:xRosoFl/uhOzm6jlsib8Gu6n9YRSQwz8af/RLM1cl4E=,tag:4tuC1iYOJsR+ALDx2zi31A==,type:str]
-    admin-password: ENC[AES256_GCM,data:NlXvbGDMI8xvUjDI8bTSw9+nFJ2Niu8=,iv:Nvlz9zqIHUtmiX2nLdotS5ynPWRj+cQts59hJn9Oq38=,tag:ZoQb/eOlp+iSayvy76j4rA==,type:str]
+    admin-password: ENC[AES256_GCM,data:LzIKdmiDXMMVlMW6Hi1P7/8kFpYQlPngOk0zdydoG0E+jpN7KRpJK62Fo8po,iv:oT4+Va5IeonXUjl/kHserg80WhHfmk6bJF6QSl/jDxM=,tag:H8hFGsIKJ4XzB9V07DPoDA==,type:str]
 sops:
     age:
         - enc: |
@@ -18,6 +18,6 @@ sops:
             -----END AGE ENCRYPTED FILE-----
           recipient: age12rlgprp5fe7xm4kxtpzxz6p67ml4spqqq88343fcj0e2z69aks8q06hfq5
     encrypted_regex: ^(data|stringData)$
-    lastmodified: "2026-12-09T14:40:16Z"
-    mac: ENC[AES256_GCM,data:F8n2/DcbE3K2wF7XdSRBwxCRTjF0JSDV+8Ba4h1WiMdCc4rcrS4/hgviTrpMo/IutzEKTkbdpUboeQeN9PlatGspJOfGtuDS50hldlV6q/bhPgwtSSyYkLLv7ZqOn4+hrFPmkwkwTimopld4/B0xZv7ht3H9xZZhlAjcS3d2GBU=,iv:0wWxnA/ePiCcaOG5lyupNB/oZwsYcctnXN/LDpw58pY=,tag:dswVWjZOmLtVHTmcZLEBaQ==,type:str]
+    lastmodified: "2026-12-17T17:04:33Z"
+    mac: ENC[AES256_GCM,data:goCU5rW2rZ33hmsMBdvbFy4CAjcKj2hwwPZxGuMHTSgoJ/o6HLLoZAdYkUva9COz0qV7wHNH2hemERTymWEYgzh+lYMNPbfXK96rRfMYK1w6gErksT5vb3h0ynQ9Kxubgdd0epfq0PzEMvUca4bPb1IaqOA4skfMhhswgaBpK4M=,iv:3Preu8N8oIJdzv/E8E0JFPQdfUAZecZlhge5fhg1vkM=,tag:F0nwiEtzCewjab2rcRPmMg==,type:str]
     version: 3.13.3
