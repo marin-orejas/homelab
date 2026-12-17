@@ -5,7 +5,7 @@ metadata:
   name: shortlink-backup
 spec:
   configuration:
-    destinationPath: s3://makilele-homelab-backup/shortlink
+    destinationPath: s3://makilele-homelab-backups/shortlink
     s3Credentials:
       accessKeyId:
         name: shortlink-backup-s3

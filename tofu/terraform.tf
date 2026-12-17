@@ -13,10 +13,10 @@ terraform {
   }
 
   backend "s3" {
-    bucket       = "makilele-homelab-tofu-state"
+    bucket       = "makilele-homelab-state"
     key          = "homelab.tfstate"
     region       = "eu-north-1"
-    profile      = "homelab-tofu"
+    profile      = "homelab"
     use_lockfile = true
   }
 
@@ -43,5 +43,5 @@ terraform {
 
 provider "aws" {
   region  = "eu-north-1"
-  profile = "homelab-tofu"
+  profile = "homelab"
 }
