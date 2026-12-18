@@ -9,8 +9,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - http-route.yaml
-  - service-monitor.yaml
-  - slo-rules.yaml
   - backup-rules.yaml
   - default-deny.yaml
   - app-network-policy.yaml
