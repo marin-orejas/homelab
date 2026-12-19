@@ -15,6 +15,7 @@
         rhel10cis_rule_3_3_1_3: false
         rhel10cis_rule_2_3_2: false
         rhel10cis_rule_2_3_3: false
+        rhel10cis_rule_4_1_4: false
         rhel10cis_config_aide: false
         rhel10cis_rule_6_2_1_3: false
         rhel10cis_rule_6_2_2_1_1: false
