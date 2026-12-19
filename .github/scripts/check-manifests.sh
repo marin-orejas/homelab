@@ -4,9 +4,8 @@ set -euo pipefail
 runtime=${CONTAINER_RUNTIME:-docker}
 kustomize_image=registry.k8s.io/kustomize/kustomize:v5.8.3@sha256:429eda4a1c76a7de458d0c4ca3ded9b5d764899ff6bdaeccc1d98b1b6ee873e4
 kubeconform_image=ghcr.io/yannh/kubeconform:v0.8.0@sha256:faffaf43f95aa6425306e1ab8d6fcad72acb9049158f38e574c085ea1ec0f64e
-# renovate: datasource=github-releases depName=k3s-io/k3s
-kubernetes_version=1.37.3
-crds_catalog='https://raw.githubusercontent.com/datreeio/CRDs-catalog/3b743852b824013b4c6f16fbe7668882adb3e9af/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+kubernetes_version=$(sed -n 's/^k3s_version: v\(.*\)+.*/\1/p' ansible/roles/k3s/defaults/main.yml)
+crds_catalog='https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
 
 kubeconform() {
     "$runtime" run --rm -i --security-opt label=disable -v "$PWD:/repo:ro" -w /repo "$kubeconform_image" \

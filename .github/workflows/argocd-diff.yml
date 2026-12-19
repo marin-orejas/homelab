@@ -35,6 +35,8 @@ jobs:
           PR_NUMBER: ${{ github.event.number }}
           REPO: ${{ github.repository }}
         run: |
+          chart_version=$(yq -e '.spec.sources[] | select(.chart == "argo-cd") | .targetRevision' \
+            pull-request/kubernetes/bootstrap/argocd.yaml)
           docker run --rm --network=host \
             -v /var/run/docker.sock:/var/run/docker.sock \
             -v "$PWD/main:/base-branch" \
@@ -43,7 +45,7 @@ jobs:
             -v "$PWD/pull-request/.github/argocd-diff-preview:/argocd-config" \
             -e TARGET_BRANCH="refs/pull/$PR_NUMBER/merge" \
             -e REPO \
-            -e ARGOCD_CHART_VERSION=10.20.4 \
+            -e ARGOCD_CHART_VERSION="$chart_version" \
             docker.io/dagandersen/argocd-diff-preview:v0.2.18@sha256:8121606a333bc5de9a8d981222f7035f946e970079417ea48bc304d1e94ec332
       - env:
           GH_TOKEN: ${{ github.token }}
