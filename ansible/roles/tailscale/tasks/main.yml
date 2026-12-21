@@ -41,6 +41,7 @@
       - "--auth-key={{ tailscale_auth_key }}"
       - "--advertise-tags={{ tailscale_tags | join(',') }}"
       - "--advertise-routes={{ tailscale_advertise_routes | join(',') }}"
+      - --accept-dns=false
   register: tailscale_up
   changed_when: true
   failed_when: false
