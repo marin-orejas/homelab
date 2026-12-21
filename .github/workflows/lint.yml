@@ -46,8 +46,12 @@ jobs:
       - run: zizmor .github/workflows/
         env:
           GH_TOKEN: ${{ github.token }}
-      - run: ansible-galaxy install -r ansible/requirements.yml
-      - run: ansible-lint
+      - run: |
+          if ! git diff --quiet HEAD^1 -- \
+            ansible .ansible-lint .yamllint requirements-dev.txt .github/workflows/lint.yml; then
+            ansible-galaxy install -r ansible/requirements.yml
+            ansible-lint
+          fi
       - run: .github/scripts/check-manifests.sh
       - run: python .github/scripts/check-sops-secrets.py
       - run: .github/scripts/check-tofu.sh
