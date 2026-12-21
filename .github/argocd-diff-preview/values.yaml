@@ -2,6 +2,9 @@
 configs:
   cm:
     kustomize.buildOptions: "--enable-alpha-plugins --enable-exec"
+redis:
+  image:
+    repository: docker.io/library/redis
 repoServer:
   volumes:
     - name: custom-tools
