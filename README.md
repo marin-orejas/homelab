@@ -3,60 +3,67 @@
 ![Status: in progress](https://img.shields.io/badge/status-in%20progress-bf8700?style=flat-square)
 [![License](https://img.shields.io/github/license/marin-orejas/homelab?style=flat-square)](LICENSE)
 
-Single-node k3s lab on an Intel NUC, run with Ansible, Argo CD and pull requests to a protected main branch.
-Version 2 is in progress, and version 1, a Docker Compose media server, is kept at the [v1.0.0 release](https://github.com/marin-orejas/homelab/releases/tag/v1.0.0).
+Single-node k3s homelab on RHEL 10, managed with Ansible, Argo CD, OpenTofu and Prometheus.
+The lab runs on an Intel NUC, and the earlier Docker Compose setup stays at [v1.0.0](https://github.com/marin-orejas/homelab/releases/tag/v1.0.0).
 
-```mermaid
-flowchart LR
-    subgraph github["GitHub"]
-        renovate["Renovate"] -- "weekly PR, shortlink digest PR" --> pr["Pull request"]
-        pr -- "lint check, Argo CD diff, squash merge" --> main["main"]
-    end
-    subgraph desktop["Fedora desktop"]
-        ansible["Ansible"]
-        kubectl["kubectl"]
-        tofu["OpenTofu"]
-        subgraph staging["staging-rhel: KVM VM, RHEL 10"]
-            k3s_staging["k3s"]
-        end
-    end
-    subgraph nuc["nuc-rhel: NUC, RHEL 10"]
-        k3s_nuc["k3s"]
-        argocd["Argo CD"]
-        traefik["Traefik Gateway"]
-        shortlink["shortlink, PostgreSQL"]
-    end
-    cloudflare["Cloudflare: DNS zone"]
-    aws["AWS: S3 state and backup buckets"]
-    lan["LAN client"] -- "HTTPS *.lab" --> traefik
-    traefik --> argocd
-    traefik --> shortlink
-    desktop -- PR --> pr
-    ansible -- SSH --> staging
-    ansible -- SSH --> nuc
-    kubectl -- HTTPS --> k3s_nuc
-    tofu -- HTTPS --> cloudflare
-    tofu -- HTTPS --> aws
-    main -- "kubernetes/" --> argocd
-    argocd -- sync --> k3s_nuc
-```
+![Homelab architecture](docs/images/architecture.svg)
 
 ## Highlights
 
-- A single Intel NUC on RHEL 10 runs k3s on embedded etcd, with SELinux enforcing and the restricted Pod Security standard.
-- Every change reaches main through a pull request, and a change to `kubernetes/` gets a comment with the Argo CD diff.
-- A required lint check runs 7 tools on each pull request and fails on any Secret without SOPS.
-- Renovate opens a weekly pull request for each group of pinned versions, and each one passes the same lint check.
-- A merge in the shortlink repo reaches the cluster with no manual step, because Renovate merges each new image digest after lint.
-- Version 1 ran 9 Docker containers and served 117 films and 10 series.
+- `nuc-rhel` runs RHEL 10 with CIS Server Level 1 hardening and scored 92.85% (270 passed) on 19 December 2026.
+- Argo CD reconciles 11 applications from main with self-heal, and pull requests touching `kubernetes/` get an Argo CD diff comment.
+- A required lint workflow runs 8 checks on pull requests, blocks unencrypted Secrets and validates OpenTofu, Ansible and Kubernetes manifests.
+- CloudNativePG streams PostgreSQL WAL and daily base backups to AWS S3, while Prometheus, Alertmanager and Healthchecks.io send alerts to Telegram.
+- Renovate tracks pinned Actions, charts, images, Ansible collections and OpenTofu providers through scheduled pull requests.
+
+## Host and cluster
+
+Ansible configures RHEL 10 from the desktop and proves every change on a local KVM staging VM before touching `nuc-rhel`.
+Design boundaries, CIS exceptions and scan results live in [Architecture](docs/architecture.md) and [Decisions](docs/decisions.md).
+
+| Area | Setup |
+|---|---|
+| Hardware | Intel NUC with 30 GiB RAM, 240 GB SATA SSD and static IPv4 over Wi-Fi |
+| Hardening | CIS Server Level 1 via Ansible, 92.85% OpenSCAP score (270 passed) on 19 December 2026 |
+| Maintenance | Unattended `dnf-automatic` updates at 02:00, before the 04:00 database backup |
+| Cluster | Single-node k3s on embedded etcd, SELinux enforcing and restricted Pod Security |
+| Networking | Traefik Gateway API with Let's Encrypt wildcard TLS via Cloudflare DNS-01 |
+| Remote access | Tailscale subnet route for `192.168.1.10/32`, same HTTPS names with all router ports closed |
+
+## Delivery and CI
+
+Every change reaches main through a signed pull request, and Argo CD reconciles the cluster from `kubernetes/`.
+Branch, commit and Renovate rules live in [Workflow](docs/workflow.md).
+
+| Part | Behaviour |
+|---|---|
+| GitOps | Argo CD manages 11 applications with self-heal, including itself and ApplicationSets |
+| Secrets | SOPS and age encrypt Secrets in Git, and KSOPS decrypts them inside Argo CD |
+| Pull request lint | 8 checks on pull requests, with conditional ansible-lint and plain-Secret blocking |
+| Diff preview | Changes under `kubernetes/` render an Argo CD diff comment on the pull request |
+| Supply chain | Pinned action SHAs and image digests, checked by gitleaks and zizmor |
+| Updates | Renovate opens scheduled grouped pull requests with a 7-day release wait |
+
+## Observability and backups
+
+kube-prometheus-stack and Loki collect metrics and pod logs, while CloudNativePG ships database backups to AWS S3.
+Recovery keys and the non-destructive restore drill live in [Recovery](docs/recovery.md).
+
+| Part | Behaviour |
+|---|---|
+| Metrics and logs | Prometheus, Grafana, Loki and Alloy, with dashboards exported as JSON in Git |
+| Alerting | Critical and warning alerts sent to Telegram, grouped by alert name and namespace |
+| Dead-man's switch | Prometheus Watchdog pings Healthchecks.io and alerts Telegram if the NUC goes offline |
+| Database backups | Barman Cloud Plugin streams WAL and daily base backups to AWS S3 with 30-day expiry |
+| Outside resources | OpenTofu manages Cloudflare DNS records, the backup S3 bucket, IAM user and $3 budget alarm |
 
 ## Tech stack
 
 | Layer | Tools |
 |---|---|
-| Host | RHEL 10, Ansible |
+| Host | RHEL 10, Ansible, OpenSCAP |
 | Outside resources | OpenTofu, Cloudflare DNS, AWS S3 |
-| Cluster and delivery | k3s, Argo CD |
+| Cluster and delivery | k3s, Argo CD, Kustomize |
 | Network and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt, Tailscale |
 | Secrets | SOPS, age, KSOPS |
 | Database | PostgreSQL, CloudNativePG, Barman Cloud Plugin |
@@ -67,11 +74,11 @@ flowchart LR
 
 | Folder | Contents |
 |---|---|
-| [`.github/`](.github/) | Workflows, check scripts and templates |
-| [`ansible/`](ansible/) | Host configuration and the k3s install, with inventories for the NUC and the staging VM |
-| [`docs/`](docs/) | Architecture, workflow, procedures and ADRs, listed in the [docs index](docs/README.md) |
-| [`kubernetes/`](kubernetes/) | Argo CD bootstrap, and a folder per Application that Argo CD syncs |
-| [`tofu/`](tofu/) | The Cloudflare DNS zone, the AWS backup bucket with its IAM user, and the budget alarm |
+| [`.github/`](.github/) | Workflows, lint scripts and templates |
+| [`ansible/`](ansible/) | Host hardening, k3s setup and inventories for `nuc-rhel` and `staging-rhel` |
+| [`docs/`](docs/) | Architecture, decisions, operational guides and runbook in the [docs index](docs/README.md) |
+| [`kubernetes/`](kubernetes/) | Argo CD bootstrap and one folder per synced Application |
+| [`tofu/`](tofu/) | Cloudflare DNS records, AWS backup bucket with IAM user and budget alarm |
 
 ## Roadmap
 
@@ -83,8 +90,8 @@ flowchart LR
 | Cluster: k3s installed by Ansible and managed by Argo CD | done |
 | Platform: DNS as code, HTTPS names and remote access | done |
 | Delivery and observability: own app through CI and Argo CD, metrics, logs and phone alerts | done |
-| Backup and recovery: off-site backups in AWS S3, a rebuild from an empty disk and the v2.0.0 release | planned |
-| Apps: self-hosted apps, one at a time | planned |
+| Backup and recovery: off-site backups in AWS S3, empty-disk rebuild test and v2.0.0 release | in progress |
+| Apps: self-hosted apps as hardware and use cases grow | planned |
 
 ## License
 
