@@ -4,7 +4,7 @@ This page covers recurring manual tasks that run from the desktop outside CI.
 
 ## Running the host playbooks
 
-Every host change runs on `staging-rhel` first, then on `nuc-rhel`, and a second run must report `changed=0` on each.
+Host changes run manually from the desktop against `nuc-rhel`, and a second run must report `changed=0`. Test risky changes on an optional `staging-rhel` VM first.
 
 1. Set up the Python venv and pinned Ansible collections once from the repo root:
 
@@ -15,22 +15,21 @@ Every host change runs on `staging-rhel` first, then on `nuc-rhel`, and a second
    ansible-galaxy install -r ansible/requirements.yml
    ```
 
-2. When `staging-rhel` has been powered off, trigger pending updates before Ansible so `dnf-automatic.timer` does not reboot mid-run. If the Red Hat CDN returns `403`, refresh the subscription first:
+2. When using an optional `staging-rhel` VM that was powered off, trigger pending updates before Ansible so `dnf-automatic.timer` does not reboot mid-run. If the Red Hat CDN returns `403`, refresh the subscription first:
 
    ```bash
    ssh -t staging-rhel sudo subscription-manager refresh
    ssh -t staging-rhel sudo systemctl start dnf-automatic.service
    ```
 
-3. Run `site.yml` from `ansible/`, always passing `-i` because `ansible.cfg` sets no default inventory. Continue to `nuc-rhel` only when `staging-rhel` finishes with `failed=0`:
+3. Run `site.yml` from `ansible/`, always passing `-i` because `ansible.cfg` sets no default inventory. Run against `inventory/staging` first when using the optional staging VM:
 
    ```bash
    cd ansible
-   ansible-playbook -i inventory/staging site.yml
    ansible-playbook -i inventory/production site.yml
    ```
 
-4. Run the same commands a second time on each host and confirm `changed=0` in the play recap.
+4. Run the same command a second time and confirm `changed=0` in the play recap.
 
 ## Scanning a host with OpenSCAP
 

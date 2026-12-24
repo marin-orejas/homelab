@@ -67,9 +67,9 @@ Install RHEL 10.3 from a DVD USB stick with a network cable plugged in, because 
    ssh -t nuc-rhel 'cat /etc/redhat-release; mokutil --sb-state; lsblk -o NAME,SIZE,FSTYPE,MOUNTPOINTS; nmcli -g ipv4.addresses,802-11-wireless.powersave connection show home-wifi; sudo rhc status'
    ```
 
-## Creating the staging VM
+## Creating an optional staging VM
 
-The KVM VM `staging-rhel` runs on the Fedora desktop with 2 vCPU, 4 GiB RAM and a 10 GiB data disk.
+Create `staging-rhel` on the Fedora desktop only when you want a local KVM VM (2 vCPU, 4 GiB RAM, 10 GiB data disk) for testing risky host changes.
 
 1. Install KVM and libvirt, join the `libvirt` group, set `uri_default = "qemu:///system"` in `~/.config/libvirt/libvirt.conf` and reboot the desktop:
 
