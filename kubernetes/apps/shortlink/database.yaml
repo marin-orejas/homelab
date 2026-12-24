@@ -7,9 +7,17 @@ spec:
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:18.7-minimal-trixie@sha256:549fb90bb0f5ec531b2e26fb3181f94f616e57d3e9661437522f0532860672c9
   bootstrap:
-    initdb:
+    recovery:
+      source: shortlink-db
       database: shortlink
       owner: shortlink
+  externalClusters:
+    - name: shortlink-db
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: shortlink-backup
+          serverName: shortlink-db
   storage:
     size: 2Gi
   resources:
@@ -23,3 +31,4 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: shortlink-backup
+        serverName: shortlink-db-v2
