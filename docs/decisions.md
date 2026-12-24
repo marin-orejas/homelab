@@ -7,11 +7,12 @@ This page records the active architectural decisions of the lab and their trade-
 - Ansible configures the host from the desktop over SSH using `fedora.linux_system_roles`, with own roles only where none exists.
 - It uses my own user with a manual sudo password, so a stolen SSH key gives no root access.
 - Puppet and Salt need an agent or server, and shell scripts are hard to run twice without side effects.
-- CIS Server Level 1 rules were applied in stages on `staging-rhel` first, with OpenSCAP scores before and after each stage.
+- CIS Server Level 1 rules were proved on a staging VM, and `ansible/inventory/staging/` remains optional.
 
 ## Run single-node k3s on RHEL
 
-- The `k3s` role installs a pinned k3s release with bundled flannel, Traefik, ServiceLB and local-path storage.
+- The `k3s` role installs a pinned k3s release on its embedded SQLite datastore with bundled flannel, Traefik, ServiceLB and local-path storage.
+- Embedded etcd adds quorum overhead with no benefit on a single node, so SQLite keeps the datastore minimal.
 - kubeadm adds separate runtime and network setup, while Talos replaces RHEL and drops the host hardening baseline.
 - `system-upgrade-controller` is not used because Ansible already owns the binary and draining a single node adds nothing.
 - Bundled parts cut work, but each k3s release fixes their versions and `k3s-selinux` for EL10 uses testing releases.

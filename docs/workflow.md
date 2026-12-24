@@ -64,3 +64,11 @@ The `protect-main` ruleset requires squash merges, signed commits, a passing lin
    ```bash
    git pull
    ```
+
+## Versioning and releases
+
+Argo CD deploys continuously from main without tags for routine changes. Signed annotated SemVer tags mark milestones only.
+
+- Pre-release tags (`v2.0.0-rc.1`) freeze a commit before risky drills, while the previous stable release stays latest.
+- Minor tags (`v2.1.0`, `v2.2.0`) mark each new app or major platform addition, and major tags mark architectural changes.
+- Published tags never move or get rewritten, and patch tags are skipped unless a fix needs its own release notes.

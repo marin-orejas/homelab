@@ -4,13 +4,14 @@ This page covers the design boundaries, exceptions and measured results that the
 
 ## Hosts and network
 
-| Part | `nuc-rhel` | `staging-rhel` |
-|---|---|---|
-| Machine | Intel NUC, 30 GiB RAM | KVM VM on the desktop, 2 vCPU, 4 GiB RAM |
-| OS | RHEL 10 | RHEL 10 |
-| Network | Wi-Fi, static `192.168.1.10` | libvirt NAT network `default`, DHCP |
-| Cluster data | Kingston A400 240 GB SATA SSD | 10 GiB virtual disk |
+| Part | Value |
+|---|---|
+| Machine | Intel NUC, 30 GiB RAM |
+| OS | RHEL 10 |
+| Network | Wi-Fi, static `192.168.1.10` |
+| Cluster data | Kingston A400 240 GB SATA SSD |
 
+- `ansible/inventory/staging/` remains as an optional local KVM staging inventory (2 vCPU, 4 GiB RAM, 10 GiB virtual disk) for risky host changes.
 - `nuc-rhel` pins `node-ip` to `192.168.1.10` because a plugged cable changes the default route.
 - The lab runs on IPv4 only because the home network gives no global IPv6 address.
 - Public DNS points `*.lab.makilele.com` to `192.168.1.10`, so the LAN needs no local DNS server. This works because the router does not drop private addresses in public answers.
@@ -44,14 +45,7 @@ These CIS rules stay off in `ansible/playbooks/cis.yml`:
 
 ## CIS scan results
 
-OpenSCAP measured both hosts against the CIS Server Level 1 profile from `scap-security-guide` 0.1.83 on 19 December 2026. The score uses the default XCCDF weighting, not the share of passed rules.
-
-| Host | Score | Passed | Failed |
-|---|---|---|---|
-| `nuc-rhel` | 92.85% | 270 | 22 |
-| `staging-rhel` | 89.52% | 268 | 24 |
-
-The 2 extra failures on `staging-rhel` come from `nfs-utils` and `rpcbind`, which the KVM image installs with their services stopped. These rule groups fail on `nuc-rhel`:
+OpenSCAP measured `nuc-rhel` against CIS Server Level 1 (`scap-security-guide` 0.1.83) on 19 December 2026: 92.85% (270 passed, 22 failed) with default XCCDF weighting. These rule groups fail on `nuc-rhel`:
 
 | CIS rule | Reason |
 |---|---|
@@ -72,11 +66,11 @@ The 2 extra failures on `staging-rhel` come from `nfs-utils` and `rpcbind`, whic
 
 ## k3s and host boundaries
 
-- k3s runs on embedded etcd (`cluster-init: true`) and SELinux enforcing. Configs live in `/etc/rancher/k3s/` rather than `/var/lib/rancher/k3s/server/` to separate config from state.
+- k3s runs on its embedded SQLite datastore (`/var/lib/rancher/k3s/server/db/state.db`) with SELinux enforcing. Configs live in `/etc/rancher/k3s/` rather than `/var/lib/rancher/k3s/server/` to separate config from state.
 - The installer would pick the el9 SELinux policy, so the `k3s` role installs the el10 testing RPM and labels `/usr/local/bin/k3s` before starting k3s. The Rancher testing signing key expires on 24 June 2028.
 - Ports 80 and 443 reach Traefik without firewalld rules because ServiceLB forwards them with DNAT and firewalld keeps `StrictForwardPorts=no`.
 - The `k3s` role raises per-user inotify limits after `nuc-rhel` hit RHEL's 128-instance limit on 14 December 2026.
-- Secrets encryption in etcd protects snapshots, not a node where an attacker has root.
+- Secrets encryption (`secrets-encryption: true`) encrypts Secret values at rest in SQLite, not on a node where an attacker has root.
 
 ## GitOps and workload rules
 

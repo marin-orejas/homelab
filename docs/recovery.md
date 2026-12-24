@@ -1,6 +1,6 @@
 # Recovery
 
-This page lists the recovery keys stored outside Git and the non-destructive restore test for the shortlink database.
+This page lists the recovery keys stored outside Git, the non-destructive database restore test and the cluster rebuild drill.
 
 ## Recovery keys
 
@@ -17,7 +17,7 @@ Keep these secondary credentials in Bitwarden as well for a faster rebuild, thou
 | Credential | Used for |
 |---|---|
 | Tailscale OAuth client secret (`tskey-client-...`) | Joining `nuc-rhel` to the tailnet, also encrypted in `all.sops.yml` |
-| SSH private keys and host sudo passwords | Ansible and SSH access to `nuc-rhel` and `staging-rhel` |
+| SSH private keys and host sudo passwords | Ansible and SSH access to `nuc-rhel` |
 | Argo CD admin password and external logins | Argo CD UI, Red Hat, Cloudflare, Telegram and Healthchecks.io |
 
 ## Testing a database restore
@@ -59,7 +59,7 @@ This drill restores `shortlink-db` from AWS S3 into `shortlink-db-restore` next 
            name: barman-cloud.cloudnative-pg.io
            parameters:
              barmanObjectName: shortlink-backup
-             serverName: shortlink-db
+             serverName: shortlink-db-v2
      storage:
        size: 2Gi
    EOF
@@ -93,3 +93,22 @@ This drill restores `shortlink-db` from AWS S3 into `shortlink-db-restore` next 
    ```bash
    kubectl -n shortlink delete cluster shortlink-db-restore
    ```
+
+## Cluster and data-disk rebuild drill
+
+A cluster and data-disk rebuild drill ran on `nuc-rhel` on 24 December 2026 without reinstalling RHEL 10. It wiped k3s, `/etc/rancher`, `/var/lib/rancher/k3s`, `k3s-selinux` and the XFS data disk, while keeping the OS, SSH, Wi-Fi and Tailscale intact.
+
+| Metric | Measured result |
+|---|---|
+| Date | 24 December 2026 |
+| RTO | 18 min 48 s (8 min 14 s for `site.yml`) |
+| RPO | 0 (all 4 rows and MD5 hash in `links` matched) |
+| Post-drill backup | Base backup completed under `shortlink-db-v2`, WAL archiving healthy |
+
+To repeat the rebuild from Git and AWS S3:
+
+1. Switch the WAL on `shortlink-db-1` and confirm `pg_stat_archiver` archived it to AWS S3.
+2. Point `bootstrap.recovery` in `kubernetes/apps/shortlink/database.yaml` to the previous `serverName`, keep `database` and `owner`, and set a new `serverName` under `plugins`. Merge only right before wiping k3s, because CloudNativePG rejects `spec.bootstrap` edits on a live cluster.
+3. Uninstall k3s, remove `/etc/rancher`, `/var/lib/rancher/k3s` and `k3s-selinux`, unmount `/var/lib/rancher/k3s/storage`, drop its `/etc/fstab` line and run `wipefs -a` on the data disk.
+4. Run `site.yml` against `nuc-rhel`, then bootstrap kubeconfig, `sops-age` and Argo CD as in [Setup](setup.md).
+5. Verify all 11 Applications, the restored `links` hash and the new base backup, then run `site.yml` again for `changed=0`.

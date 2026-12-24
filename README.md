@@ -1,6 +1,6 @@
 # Homelab
 
-![Status: in progress](https://img.shields.io/badge/status-in%20progress-bf8700?style=flat-square)
+![Status: active](https://img.shields.io/badge/status-active-1a7f37?style=flat-square)
 [![License](https://img.shields.io/github/license/marin-orejas/homelab?style=flat-square)](LICENSE)
 
 Single-node k3s homelab on RHEL 10, managed with Ansible, Argo CD, OpenTofu and Prometheus.
@@ -11,6 +11,7 @@ The lab runs on an Intel NUC, and the earlier Docker Compose setup stays at [v1.
 ## Highlights
 
 - `nuc-rhel` runs RHEL 10 with CIS Server Level 1 hardening and scored 92.85% (270 passed) on 19 December 2026.
+- A rebuild drill on 24 December 2026 restored all 11 applications and PostgreSQL from AWS S3 in 18 min 48 s with no data loss.
 - Argo CD reconciles 11 applications from main with self-heal, and pull requests touching `kubernetes/` get an Argo CD diff comment.
 - A required lint workflow runs 8 checks on pull requests, blocks unencrypted Secrets and validates OpenTofu, Ansible and Kubernetes manifests.
 - CloudNativePG streams PostgreSQL WAL and daily base backups to AWS S3, while Prometheus, Alertmanager and Healthchecks.io send alerts to Telegram.
@@ -18,7 +19,7 @@ The lab runs on an Intel NUC, and the earlier Docker Compose setup stays at [v1.
 
 ## Host and cluster
 
-Ansible configures RHEL 10 from the desktop and proves every change on a local KVM staging VM before touching `nuc-rhel`.
+Ansible configures RHEL 10 on `nuc-rhel` manually from the desktop, with an optional local KVM staging inventory for risky changes.
 Design boundaries, CIS exceptions and scan results live in [Architecture](docs/architecture.md) and [Decisions](docs/decisions.md).
 
 | Area | Setup |
@@ -26,7 +27,7 @@ Design boundaries, CIS exceptions and scan results live in [Architecture](docs/a
 | Hardware | Intel NUC with 30 GiB RAM, 240 GB SATA SSD and static IPv4 over Wi-Fi |
 | Hardening | CIS Server Level 1 via Ansible, 92.85% OpenSCAP score (270 passed) on 19 December 2026 |
 | Maintenance | Unattended `dnf-automatic` updates at 02:00, before the 04:00 database backup |
-| Cluster | Single-node k3s on embedded etcd, SELinux enforcing and restricted Pod Security |
+| Cluster | Single-node k3s on SQLite, SELinux enforcing and restricted Pod Security |
 | Networking | Traefik Gateway API with Let's Encrypt wildcard TLS via Cloudflare DNS-01 |
 | Remote access | Tailscale subnet route for `192.168.1.10/32`, same HTTPS names with all router ports closed |
 
@@ -47,7 +48,7 @@ Branch, commit and Renovate rules live in [Workflow](docs/workflow.md).
 ## Observability and backups
 
 kube-prometheus-stack and Loki collect metrics and pod logs, while CloudNativePG ships database backups to AWS S3.
-Recovery keys and the non-destructive restore drill live in [Recovery](docs/recovery.md).
+Recovery keys, the restore test and the rebuild drill live in [Recovery](docs/recovery.md).
 
 | Part | Behaviour |
 |---|---|
@@ -75,7 +76,7 @@ Recovery keys and the non-destructive restore drill live in [Recovery](docs/reco
 | Folder | Contents |
 |---|---|
 | [`.github/`](.github/) | Workflows, lint scripts and templates |
-| [`ansible/`](ansible/) | Host hardening, k3s setup and inventories for `nuc-rhel` and `staging-rhel` |
+| [`ansible/`](ansible/) | Host hardening, k3s setup and inventories for `nuc-rhel` and optional `staging-rhel` |
 | [`docs/`](docs/) | Architecture, decisions, operational guides and runbook in the [docs index](docs/README.md) |
 | [`kubernetes/`](kubernetes/) | Argo CD bootstrap and one folder per synced Application |
 | [`tofu/`](tofu/) | Cloudflare DNS records, AWS backup bucket with IAM user and budget alarm |
@@ -90,7 +91,7 @@ Recovery keys and the non-destructive restore drill live in [Recovery](docs/reco
 | Cluster: k3s installed by Ansible and managed by Argo CD | done |
 | Platform: DNS as code, HTTPS names and remote access | done |
 | Delivery and observability: own app through CI and Argo CD, metrics, logs and phone alerts | done |
-| Backup and recovery: off-site backups in AWS S3, empty-disk rebuild test and v2.0.0 release | in progress |
+| Backup and recovery: off-site backups in AWS S3, cluster rebuild drill and v2.0.0 release | done |
 | Apps: self-hosted apps as hardware and use cases grow | planned |
 
 ## License
