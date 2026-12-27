@@ -41,7 +41,7 @@ Commits and pull request titles follow Conventional Commits with a scope: `<type
 - Renovate runs across all of Monday (`* * * * 1`) because `schedule:weekly` opens only a 4 h UTC window.
 - Docker images use `timestamp-optional` because `ghcr.io` omits release timestamps and a strict 7-day wait holds them forever.
 - Renovate opens a pull request per k3s minor version. Updates reach hosts only when `site.yml` runs, see [Operations](operations.md).
-- shortlink digests automerge at any time once lint passes, and I read release notes before merging other updates.
+- I read release notes before merging Renovate pull requests.
 
 ## Merging
 
@@ -67,8 +67,8 @@ The `protect-main` ruleset requires squash merges, signed commits, a passing lin
 
 ## Versioning and releases
 
-Argo CD deploys continuously from main without tags for routine changes. Signed annotated SemVer tags mark milestones only.
+Argo CD deploys apps and routine changes continuously from main without tags. Signed annotated SemVer tags mark architectural milestones only.
 
+- Major tags (`v1.0.0`, `v2.0.0`) mark architectural generations, while new apps and platform updates ship on main without minor tags.
 - Pre-release tags (`v2.0.0-rc.1`) freeze a commit before risky drills, while the previous stable release stays latest.
-- Minor tags (`v2.1.0`, `v2.2.0`) mark each new app or major platform addition, and major tags mark architectural changes.
 - Published tags never move or get rewritten, and patch tags are skipped unless a fix needs its own release notes.

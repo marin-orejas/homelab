@@ -68,6 +68,7 @@ Recovery keys, the restore test and the rebuild drill live in [Recovery](docs/re
 | Network and TLS | Traefik, Gateway API, cert-manager, Let's Encrypt, Tailscale |
 | Secrets | SOPS, age, KSOPS |
 | Database | PostgreSQL, CloudNativePG, Barman Cloud Plugin |
+| Apps | Miniflux |
 | Observability | Prometheus, Alertmanager, Grafana, Loki, Alloy, Healthchecks.io, Telegram |
 | CI | GitHub Actions, gitleaks, yamllint, actionlint, zizmor, ansible-lint, kubeconform, argocd-diff-preview, Renovate |
 
@@ -92,7 +93,7 @@ Recovery keys, the restore test and the rebuild drill live in [Recovery](docs/re
 | Platform: DNS as code, HTTPS names and remote access | done |
 | Delivery and observability: own app through CI and Argo CD, metrics, logs and phone alerts | done |
 | Backup and recovery: off-site backups in AWS S3, cluster rebuild drill and v2.0.0 release | done |
-| Apps: self-hosted apps as hardware and use cases grow | planned |
+| Apps: Miniflux on PostgreSQL, with further self-hosted apps as needs grow | active |
 
 ## License
 

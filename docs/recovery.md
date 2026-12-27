@@ -22,44 +22,44 @@ Keep these secondary credentials in Bitwarden as well for a faster rebuild, thou
 
 ## Testing a database restore
 
-This drill restores `shortlink-db` from AWS S3 into `shortlink-db-restore` next to the running cluster, then deletes it. A completed base backup must exist in `kubectl -n shortlink get backup`.
+This drill restores `miniflux-db` from AWS S3 into `miniflux-db-restore` next to the running cluster, then deletes it. A completed base backup must exist in `kubectl -n miniflux get backup`.
 
 1. Switch the WAL file of the running database so the latest rows reach AWS S3:
 
    ```bash
-   kubectl -n shortlink exec shortlink-db-1 -c postgres -- psql -tAc 'SELECT pg_walfile_name(pg_switch_wal())'
+   kubectl -n miniflux exec miniflux-db-1 -c postgres -- psql -tAc 'SELECT pg_walfile_name(pg_switch_wal())'
    ```
 
 2. Confirm that the same WAL file is archived in S3. Wait a minute and retry if it differs:
 
    ```bash
-   kubectl -n shortlink exec shortlink-db-1 -c postgres -- psql -tAc 'SELECT last_archived_wal FROM pg_stat_archiver'
+   kubectl -n miniflux exec miniflux-db-1 -c postgres -- psql -tAc 'SELECT last_archived_wal FROM pg_stat_archiver'
    ```
 
-3. Write the restored cluster manifest outside the repo, matching the running image from `kubernetes/apps/shortlink/database.yaml`:
+3. Write the restored cluster manifest outside the repo, matching the running image from `kubernetes/apps/miniflux/database.yaml`:
 
    ```bash
-   image=$(awk '/imageName:/ {print $2}' kubernetes/apps/shortlink/database.yaml)
-   cat > /tmp/shortlink-db-restore.yaml <<EOF
+   image=$(awk '/imageName:/ {print $2}' kubernetes/apps/miniflux/database.yaml)
+   cat > /tmp/miniflux-db-restore.yaml <<EOF
    ---
    apiVersion: postgresql.cnpg.io/v1
    kind: Cluster
    metadata:
-     name: shortlink-db-restore
-     namespace: shortlink
+     name: miniflux-db-restore
+     namespace: miniflux
    spec:
      instances: 1
      imageName: $image
      bootstrap:
        recovery:
-         source: shortlink-db
+         source: miniflux-db
      externalClusters:
-       - name: shortlink-db
+       - name: miniflux-db
          plugin:
            name: barman-cloud.cloudnative-pg.io
            parameters:
-             barmanObjectName: shortlink-backup
-             serverName: shortlink-db-v2
+             barmanObjectName: miniflux-backup
+             serverName: miniflux-db
      storage:
        size: 2Gi
    EOF
@@ -68,30 +68,30 @@ This drill restores `shortlink-db` from AWS S3 into `shortlink-db-restore` next 
 4. Apply the manifest and wait until the restored cluster is ready:
 
    ```bash
-   kubectl apply -f /tmp/shortlink-db-restore.yaml
-   kubectl -n shortlink wait cluster/shortlink-db-restore --for=condition=Ready --timeout=15m
+   kubectl apply -f /tmp/miniflux-db-restore.yaml
+   kubectl -n miniflux wait cluster/miniflux-db-restore --for=condition=Ready --timeout=15m
    ```
 
-5. Compare the link count and MD5 hash in both clusters:
+5. Compare the user count and MD5 hash in both clusters:
 
    ```bash
-   for pod in shortlink-db-1 shortlink-db-restore-1; do
-     kubectl -n shortlink exec "$pod" -c postgres -- psql -d shortlink -tAc \
-       "SELECT count(*), md5(string_agg(code || ' ' || url, ',' ORDER BY code)) FROM links"
+   for pod in miniflux-db-1 miniflux-db-restore-1; do
+     kubectl -n miniflux exec "$pod" -c postgres -- psql -d miniflux -tAc \
+       "SELECT count(*), md5(string_agg(id::text || ' ' || username, ',' ORDER BY id)) FROM users"
    done
    ```
 
    The output is similar to:
 
    ```text
-   14|5d41402abc4b2a76b9719d911017c592
-   14|5d41402abc4b2a76b9719d911017c592
+   1|5d41402abc4b2a76b9719d911017c592
+   1|5d41402abc4b2a76b9719d911017c592
    ```
 
 6. Delete the restored cluster and its volume once both lines match:
 
    ```bash
-   kubectl -n shortlink delete cluster shortlink-db-restore
+   kubectl -n miniflux delete cluster miniflux-db-restore
    ```
 
 ## Cluster and data-disk rebuild drill
@@ -102,13 +102,13 @@ A cluster and data-disk rebuild drill ran on `nuc-rhel` on 24 December 2026 with
 |---|---|
 | Date | 24 December 2026 |
 | RTO | 18 min 48 s (8 min 14 s for `site.yml`) |
-| RPO | 0 (all 4 rows and MD5 hash in `links` matched) |
-| Post-drill backup | Base backup completed under `shortlink-db-v2`, WAL archiving healthy |
+| RPO | 0 (all rows and MD5 hash matched) |
+| Post-drill backup | Base backup completed and WAL archiving healthy |
 
 To repeat the rebuild from Git and AWS S3:
 
-1. Switch the WAL on `shortlink-db-1` and confirm `pg_stat_archiver` archived it to AWS S3.
-2. Point `bootstrap.recovery` in `kubernetes/apps/shortlink/database.yaml` to the previous `serverName`, keep `database` and `owner`, and set a new `serverName` under `plugins`. Merge only right before wiping k3s, because CloudNativePG rejects `spec.bootstrap` edits on a live cluster.
+1. Switch the WAL on `miniflux-db-1` and confirm `pg_stat_archiver` archived it to AWS S3.
+2. Point `bootstrap.recovery` in `kubernetes/apps/miniflux/database.yaml` to the previous `serverName`, keep `database` and `owner`, and set a new `serverName` under `plugins`. Merge only right before wiping k3s, because CloudNativePG rejects `spec.bootstrap` edits on a live cluster.
 3. Uninstall k3s, remove `/etc/rancher`, `/var/lib/rancher/k3s` and `k3s-selinux`, unmount `/var/lib/rancher/k3s/storage`, drop its `/etc/fstab` line and run `wipefs -a` on the data disk.
 4. Run `site.yml` against `nuc-rhel`, then bootstrap kubeconfig, `sops-age` and Argo CD as in [Setup](setup.md).
-5. Verify all 11 Applications, the restored `links` hash and the new base backup, then run `site.yml` again for `changed=0`.
+5. Verify all 11 Applications, the restored database hash and the new base backup, then run `site.yml` again for `changed=0`.

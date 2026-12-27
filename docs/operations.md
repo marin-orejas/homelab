@@ -58,9 +58,9 @@ Install age from Fedora repositories and the upstream sops binary in `~/.local/b
    sops --encrypt --in-place <folder>/<name>.sops.yaml
    ```
 
-   Here `<folder>` is an app or infrastructure folder, such as `kubernetes/apps/shortlink`, and `<name>` is the Secret name.
+   Here `<folder>` is an app or infrastructure folder, such as `kubernetes/apps/miniflux`, and `<name>` is the Secret name.
 
-3. Reference `./<name>.sops.yaml` in `<folder>/secret-generator.yaml` and list the generator in `<folder>/kustomization.yaml`, matching `kubernetes/apps/shortlink/secret-generator.yaml`.
+3. Reference `./<name>.sops.yaml` in `<folder>/secret-generator.yaml` and list the generator in `<folder>/kustomization.yaml`, matching `kubernetes/apps/miniflux/secret-generator.yaml`.
 
 4. Check that every value is encrypted and that the local key decrypts the file cleanly:
 
