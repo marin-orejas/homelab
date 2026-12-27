@@ -6,8 +6,13 @@ resources:
   - backup-object-store.yaml
   - backup-schedule.yaml
   - pod-monitor.yaml
+  - app-pod-monitor.yaml
+  - deployment.yaml
+  - service.yaml
+  - http-route.yaml
   - backup-rules.yaml
   - default-deny.yaml
+  - app-network-policy.yaml
   - database-network-policy.yaml
 generators:
   - secret-generator.yaml

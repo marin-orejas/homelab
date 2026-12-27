@@ -1,0 +1,12 @@
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: miniflux
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: miniflux
+  podMetricsEndpoints:
+    - port: http
+      path: /metrics
