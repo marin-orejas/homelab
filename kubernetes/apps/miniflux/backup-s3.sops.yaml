@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: miniflux-backup-s3
+type: Opaque
+stringData:
+    ACCESS_KEY_ID: ENC[AES256_GCM,data:qzMLqwzU3w82vi5n24wWEcAEBwI=,iv:Jz9HDNaM6DqTIewUovUGHl5s1tp8JTGocjrww/xc8is=,tag:AW7fs/rfmYbgIuaL4WQziw==,type:str]
+    ACCESS_SECRET_KEY: ENC[AES256_GCM,data:UZl801J0Soio+H+5BWW8ME3eevDdx4cCKzwVRUktI2FGDT0ul1Yxpg==,iv:TgAqO7T7g3ScWUmTPa/mmes4RW1b5iJdJVWKTM0KgbQ=,tag:e5kU5Vh2955SPig9Om8LJw==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBzSE8za3ZGSk5nRlV1Smkw
+            MkVLa2NNZkhjOUFTN3RGa2FyRld5T3UzMEd3ClBkbmtqWXhVOHFtcEJ1RXcyOHls
+            dnN1djV6QUl2d2w1bW43OU9jRlFyNWsKLS0tIFI0RDh4bVVuZTBIZUQySkJQYU0r
+            bXVHMEFCZHlhTE5WS1ZDcGQzYW54eEUK+0gaJyI835kOqjPUdfJyDgfrGqT3qkhy
+            QIKapgSGKbxYq1bWYoYbYELBoHE3ekdMGzOQtl1dCbCfcmvtjPUMKg==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age12rlgprp5fe7xm4kxtpzxz6p67ml4spqqq88343fcj0e2z69aks8q06hfq5
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-27T17:06:45Z"
+    mac: ENC[AES256_GCM,data:sX1tYgTOAJ8w6BcYgbscR0E/mQfZOju1PwBr5cz/Tiu8TMdwtUunx/vN2F62XkD6xSVTv06sYmm3Clr+mqdjwms93kaxsA8kJkp9WlpxFxd5YbXK9AXOjbKPh4LJF2Ld/jDVTKRZ8ziEbCw+yCvOFu95if58e0bAbXbYuJdPDpI=,iv:igykr6ZrdL3hwAed5q5Ii3VN3YBwAFV+QO1urThZHqU=,tag:coeYxmAxRPebj49uQxJf8A==,type:str]
+    version: 3.13.3
