@@ -85,5 +85,6 @@ OpenSCAP measured `nuc-rhel` against CIS Server Level 1 (`scap-security-guide` 0
 - `local-path` does not enforce its 10 GiB volume claim, so `retentionSize` in Prometheus is the real cap.
 - Alertmanager and Grafana have no persistent volumes, so UI changes and silences reset on restart. Dashboards are exported as JSON into Git.
 - Stopping the `k3s` service leaves pods running, so Watchdog pings to Healthchecks.io stop only with `k3s-killall.sh` or a NUC outage.
-- shortlink's `/healthz` never checks PostgreSQL, so a database outage shows as 5xx responses rather than a pod leaving the Service.
+- Miniflux's `/healthcheck` checks PostgreSQL, so its liveness probe waits longer to survive brief database restarts.
+- Setting `TRUSTED_REVERSE_PROXY_NETWORKS` lets Miniflux allow Prometheus scrapes on `/metrics` while blocking requests through Traefik.
 - The backup IAM user has no `s3:DeleteObject` right, so a stolen key cannot erase backups. The S3 lifecycle rules handle 30-day expiry and 30-day version retention instead.

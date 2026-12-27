@@ -2,10 +2,10 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: ScheduledBackup
 metadata:
-  name: shortlink-db-daily
+  name: miniflux-db-daily
 spec:
   cluster:
-    name: shortlink-db
+    name: miniflux-db
   schedule: "0 0 3 * * *"
   immediate: true
   backupOwnerReference: self

@@ -6,6 +6,7 @@ resources:
   - backup-object-store.yaml
   - backup-schedule.yaml
   - pod-monitor.yaml
+  - app-pod-monitor.yaml
   - deployment.yaml
   - service.yaml
   - http-route.yaml

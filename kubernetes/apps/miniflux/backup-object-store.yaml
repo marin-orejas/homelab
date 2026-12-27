@@ -2,16 +2,16 @@
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
-  name: shortlink-backup
+  name: miniflux-backup
 spec:
   configuration:
-    destinationPath: s3://makilele-homelab-backups/shortlink
+    destinationPath: s3://makilele-homelab-backups/miniflux
     s3Credentials:
       accessKeyId:
-        name: shortlink-backup-s3
+        name: miniflux-backup-s3
         key: ACCESS_KEY_ID
       secretAccessKey:
-        name: shortlink-backup-s3
+        name: miniflux-backup-s3
         key: ACCESS_SECRET_KEY
     wal:
       compression: gzip

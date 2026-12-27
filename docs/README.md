@@ -17,4 +17,4 @@ This index lists every page in `docs/`.
 
 | Page | Content |
 |---|---|
-| [shortlink database cannot archive its WAL](runbooks/shortlink-database-cannot-archive-its-wal.md) | WAL archive alert of the shortlink database |
+| [Miniflux database cannot archive its WAL](runbooks/miniflux-database-cannot-archive-its-wal.md) | WAL archive alert of the Miniflux database |

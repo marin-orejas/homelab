@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: miniflux-admin
+stringData:
+    ADMIN_USERNAME: ENC[AES256_GCM,data:reESGnM=,iv:sYcebAEs2VeAv7Zry6Gv3vaLptLEpUcJPA84XvyGd3s=,tag:UJeVGYRomvXl20qU5UlWzw==,type:str]
+    ADMIN_PASSWORD: ENC[AES256_GCM,data:qFD1YfRHOdm4H0hlvIJW4PUmePt7QE2O3P/ptGT+JRHbCii+3VYOocPx3MtuaDZANDnY5g==,iv:XW8Px1zirI9j1dEK7kjbruCio8FqJ5rvgYgnQD28X8c=,tag:8tcBouJ0EyZU3nNgP7E/+g==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSB6TWVpcHNOZjh2amJEbm5Z
+            YjFxZU85dlo1U0JtWGpXWHdRK3dZS0JuZFNNCnFHSEE5R3gyUTRZVVV4U3UxT3RD
+            Z0c2TXhkRDRDTnEvaFEwUFB5RmxSUEEKLS0tIGZDK2pSSFJFbWFnZ0ZmUEgrNjlV
+            VmpEYU5vLyt2ZGUzZXI1ZkVhWnZ5ZEUKVboHKpWB+QYPdhCxQ9WPIpeJPOXRRkMj
+            OS2vzUam3LBt7Njd7Rnl1iLUS6fLzLnJpaD1GOGhUEYkW52jjSAwow==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age12rlgprp5fe7xm4kxtpzxz6p67ml4spqqq88343fcj0e2z69aks8q06hfq5
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-27T18:44:34Z"
+    mac: ENC[AES256_GCM,data:Dl2fZZe5cNjVYSewj23Ad1qd662jgAy+5LFTT/ojb1rKii9pE4YTJjuslqoESPaOtyaySAu6rxBrpGoJs5UxuKRVc8daOB0JqzthLJbDB1oHgiVRaMvC5b2KrRP9dNEdid5RtHZ3JuRMxuNvWJYccaYV6lWd6H3ql3H/78IF5xI=,iv:hDWUq82Z0OSk3kH5JfLqEOXKVkUATlNh26g4f4ty+w4=,tag:/Evvf5YKaNjyDI/iJ4GWWA==,type:str]
+    version: 3.13.3

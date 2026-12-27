@@ -66,9 +66,9 @@ This page records the active architectural decisions of the lab and their trade-
 - The domain stays on Cloudflare Registrar with its nameservers. AWS holds all off-site storage under a single Builder ID with short-lived `aws login` credentials.
 - The state bucket stays outside code, and plans run on the desktop rather than CI. Losing the state passphrase loses the state.
 
-## Update pinned versions with Renovate and digest delivery
+## Update pinned versions with Renovate
 
 - Renovate updates pinned Actions, images, Helm charts, Ansible collections and OpenTofu providers, while Dependabot stays limited to security alerts.
 - Dependabot lacks regex managers and cannot track Argo CD Applications, Kustomize or custom version lines.
-- shortlink pins its `main` image by digest, and Renovate automerges new digests after lint passes. This avoids semver releases and an Image Updater controller.
-- The Mend app has write access to open pull requests. shortlink updates wait for Renovate runs rather than image pushes.
+- Container images pin a tag and SHA-256 digest, and Renovate opens pull requests rather than using an Image Updater controller.
+- The Mend app has write access to open pull requests, and updates wait for scheduled Monday runs and a 7-day release wait.

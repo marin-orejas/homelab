@@ -69,9 +69,9 @@
   <text x="352" y="318" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">Argo CD</text>
   <text x="352" y="339" fill="#b1bac4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle">11 apps, SOPS + age</text>
 
-  <!-- shortlink & PostgreSQL -->
+  <!-- Miniflux & PostgreSQL -->
   <rect x="472" y="288" width="184" height="70" rx="8" fill="#1f2630" stroke="#545d68" stroke-width="1.2"/>
-  <text x="564" y="318" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">shortlink &amp; PostgreSQL</text>
+  <text x="564" y="318" fill="#f0f6fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" text-anchor="middle">Miniflux &amp; PostgreSQL</text>
   <text x="564" y="339" fill="#b1bac4" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" text-anchor="middle">CloudNativePG, Barman</text>
 
   <!-- Traefik Gateway -->
@@ -133,7 +133,7 @@
   <line x1="172" y1="449" x2="258" y2="449" stroke="#b1bac4" stroke-width="1.6" marker-end="url(#arrow)"/>
   <text x="215" y="440" fill="#d0d7de" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="middle">HTTPS</text>
 
-  <!-- shortlink & PostgreSQL -> AWS S3 (WAL & backup, dashed) -->
+  <!-- Miniflux & PostgreSQL -> AWS S3 (WAL & backup, dashed) -->
   <line x1="656" y1="336" x2="772" y2="336" stroke="#b1bac4" stroke-width="1.6" stroke-dasharray="5 3" marker-end="url(#arrow)"/>
   <text x="715" y="354" fill="#d0d7de" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="12" font-weight="500" text-anchor="middle">WAL &amp; backup</text>
 

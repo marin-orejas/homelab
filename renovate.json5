@@ -74,12 +74,5 @@
       matchUpdateTypes: ["digest"],
       schedule: ["* * 1 * *"],
     },
-    {
-      matchDepNames: ["ghcr.io/marin-orejas/shortlink"],
-      matchUpdateTypes: ["digest"],
-      schedule: ["at any time"],
-      minimumReleaseAge: "0 days",
-      automerge: true,
-    },
   ],
 }
