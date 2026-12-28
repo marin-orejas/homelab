@@ -52,8 +52,6 @@ spec:
               value: "1"
             - name: METRICS_ALLOWED_NETWORKS
               value: "10.42.0.0/16"
-            - name: TRUSTED_REVERSE_PROXY_NETWORKS
-              value: "10.42.0.0/16"
           readinessProbe:
             httpGet:
               path: /healthcheck
