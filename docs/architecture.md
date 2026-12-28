@@ -86,5 +86,5 @@ OpenSCAP measured `nuc-rhel` against CIS Server Level 1 (`scap-security-guide` 0
 - Alertmanager and Grafana have no persistent volumes, so UI changes and silences reset on restart. Dashboards are exported as JSON into Git.
 - Stopping the `k3s` service leaves pods running, so Watchdog pings to Healthchecks.io stop only with `k3s-killall.sh` or a NUC outage.
 - Miniflux's `/healthcheck` checks PostgreSQL, so its liveness probe waits longer to survive brief database restarts.
-- Setting `TRUSTED_REVERSE_PROXY_NETWORKS` lets Miniflux allow Prometheus scrapes on `/metrics` while blocking requests through Traefik.
+- Miniflux exposes `/metrics` through Traefik because k3s ServiceLB applies SNAT into `10.42.0.0/16`, which matches `METRICS_ALLOWED_NETWORKS`. Access stays limited to the LAN and Tailscale.
 - The backup IAM user has no `s3:DeleteObject` right, so a stolen key cannot erase backups. The S3 lifecycle rules handle 30-day expiry and 30-day version retention instead.
